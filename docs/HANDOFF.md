@@ -1,0 +1,94 @@
+# 專案交接 (`twenty-four`)
+
+> 最後更新：2026-12-25
+> 當前版號：`v001`（本機 6 道品質驗收全過＋Git 初始提交完成，**暫緩 `gh repo create` 待冷卻期結束統一補發布**）
+
+## 目標與使用情境
+- 撲克牌類家族第 36 款壓軸作品「二十四點 (24 Point Card Game)」：經典 4 張撲克牌數學益智解謎，採用零浮點誤差精確有理數（`num / den`＋GCD 約分）引擎。
+- 支援全裝置（手機 `390×844` 2×2 超大牌面＋醒目 `+ − × ÷` 按鈕＋底部 3 輕分頁 `0px` 溢出；桌機 `1280×800` 單頁雙欄）。
+
+## 使用者已確認的偏好、專案例外及原因
+- **益智紙牌專案例外**（沿用 `solitaire` / `freecell` / `spider-solitaire` / `pyramid-solitaire` 核准範式，已記錄於 `AGENTS.md` 與 `docs/KNOWLEDGE.md`）：
+  - 免除多人 AI 補位、同機防偷窺遮罩與 Mental Poker SRA 加密。
+  - 改以「精確有理數全解求解器＋Lv.1–6 題目難度分級＋每日 10 題連闖與編號題 QR 分享競速＋單人／人機限時搶答對決（AI Lv.1–6）」落實完整互動與競技核心。
+- **純休閒免費、零賭博邊界**：僅虛擬本機戰績（殿堂名題練習 `state.puzzleId` 不計入一般戰績）。
+- **統一用語**：`↶ 悔棋 │ ↷ 前進`（禁用「重做」）；「◎ 評估」採兩段式漸進提示不劇透。
+- **R042 ＋全站意見許願箱**：頂列純文字 `v001 by TaiOne`；「？」說明底部保留 `查看 TaiOne 的其他應用程式 ↗` 與低調 `回報問題／建議／敲碗` 連結（`offline.html` 保留並列入精確前綴白名單）。
+
+## 檔案分工、資料保存、版本與快取機制
+- `twenty-four-core.js`：純規則與精確有理數核心（`gcd`/`frac`/`fAdd`/`fSub`/`fMul`/`fDiv`）、規範去重全解求解器 `solve24`、安全遞迴下降表達式解析器（零 `eval`）、變體編解碼（`r=10.24.0`）、`1–10` 全部 10 組純分數題庫與 `1–13` 全部 6 組純分數神題、10 題殿堂級傳奇名題、每日 10 題序列、`GAME24-RECORD v1`（FNV-1a 校驗）。
+- `twenty-four-ai.js`：Lv.1–Lv.6 人機搶答思維耗時／分數題掌握率校準模型與漸進提示建構器。
+- `poker-cards.js` / `qr.js`：沿用共用純 SVG 大角標四色撲克牌與離線 QR 產生器。
+- `app.js`：UI 控制器（兩步直覺合成互動、鍵盤 `1–4` / `+ - * /` / `Z` / `Y` / `N` 快捷鍵、自由算式輸入、安全儲存包裝 `twenty-four:prefs:v1` / `stats:v1` / `state:v1`）。
+- `locales.js`：18 語系（含 `feedbackLink`；中文偵測先判 `-hant`/`-hans` 再判地區；`zh-TW`/`zh-CN` `fixedVersion` 含 `HTML`）。
+- `site.js` / `download.js` / `versions.js` / `sw.js`：瀏覽器與主畫面安裝版快取隔離、GoatCounter（`/twenty-four/`）、`Ctrl+S`/`⌘S` 離線下載、歷史版本隨選讀取。
+
+## 單檔離線版產生與驗收、授權和素材來源
+- `node tools/offline.mjs` 產出零外部依賴 `offline.html`（含完整 MIT `LICENSE`、`version.js`、R042 與 `feedbackLink` 精確白名單）。
+- 圖示 `icons/app-{180,192,512}.png` 由 `tools/gen-icons.mjs` 原創生成（四花色撲克牌環繞金色 `24` 徽章）。
+- 授權：MIT License © 2026 TaiOne。
+
+## 本次更新的通用偏好與範本同步狀態
+- 完整對齊最新 `webapp-kit` 規範（含全站統一意見許願箱、R042、`stability-lint` `0/0` 與 `stability-smoke` `5/5`）。
+
+## 共用 webApps.html 與 GitHub 公開 webApps 目錄各自的登記及驗收狀態
+- Local `webApps.html`：待冷卻期統一補發布流程登記／刷新。
+- GitHub 公開 `webApps` 目錄：尚未建立遠端儲存庫與發布，待補建倉後同步。
+
+## 本機預覽、測試、建置及發布指令
+```powershell
+cd C:\projects\webApp\twenty-four
+node tools/gen-icons.mjs
+node tools/offline.mjs
+node tools/preview.mjs 4173
+node --test tools/verify.mjs
+node ..\webapp-kit\tools\stability-lint.mjs twenty-four
+node ..\webapp-kit\tools\stability-smoke.mjs twenty-four --no-slot
+node tools/test-differential.mjs
+node tools/test-properties.mjs
+node tools/calibrate-levels.mjs
+node tools/test-mutation.mjs
+node tools/test-record-share.mjs
+node tools/test-e2e-edge.mjs
+```
+
+### 一鍵補發布指令（待 GitHub 建倉冷卻期結束後由總控窗口執行）
+```powershell
+cd C:\projects\webApp\twenty-four
+gh repo create peterkuo/twenty-four --public --source=. --remote=origin --push
+gh api -X POST repos/peterkuo/twenty-four/pages -f "source[branch]=main" -f "source[path]=/"
+gh repo edit peterkuo/twenty-four --description "Exact rational 24 Point Card Game — two-step card merge, expression validator, Lv.1–6 grading & VS AI race, daily 10-deal QR race, 10 classic puzzles, 18 languages, offline HTML." --homepage "https://peterkuo.github.io/twenty-four/"
+# 等待 Pages 部署完成後，從 C:\projects\webApp 執行公開目錄同步：
+cd C:\projects\webApp
+node .\webapp-kit\tools\publish-app.mjs twenty-four --sync --queue
+# 並補登 Local 測試清單：
+cd C:\projects\webApp\webapp-kit
+node tools/catalog.mjs --add twenty-four "二十四點"
+node tools/catalog.mjs --refresh
+```
+
+## GitHub 儲存庫、分支、Pages 來源、正式網址
+- 預期儲存庫：`https://github.com/peterkuo/twenty-four`（**尚未建立**）
+- 本機分支：`main`（已完成初始提交，工作區乾淨）
+- 預期 Pages 來源：`main` 根目錄
+- 預期正式網址：`https://peterkuo.github.io/twenty-four/`
+
+## 如何查核線上版本與本機待發布內容
+- 尚未推送至 GitHub；本機待發布版本為 `v001`。
+
+## 統計、搜尋驗證及索引狀態
+- GoatCounter 端點已內建（`https://taione.goatcounter.com/count`，固定路徑 `/twenty-four/`，模擬驗證通過；待上線實測）。
+- Search Console 與主站 Sitemap：待首次上線並同步 `webApps` 後觸發。
+
+## 已測項目與結果、實機待測項目
+- **已測全過（詳見 `AUDIT_REPORT.md`）**：
+  - Gate 1 差分（`2,954` 次獨立 BigInt 有理數比對 100% 吻合）
+  - Gate 2 不變量／安全解析／零浮點誤差（`45` 項全過）
+  - Gate 3 Lv.1–6 校準（`40.0% → 99.0%`、`30.48s → 4.66s`、求解器 100% 正確、P95 `0.60ms`）
+  - Gate 4 定向突變（`12/12 KILLED`）
+  - Gate 5 紀錄／校驗／每日 10 題／QR `<svg>`
+  - Gate 6a `verify.mjs`（`16/16`）、6b `stability-lint`（`0/0`）、6c `stability-smoke`（`5/5`）、6d Edge CDP 雙視窗 E2E（桌機／手機 `0px` 溢出、兩步合併與表達式過關、漸進評估、QR `178×178px`、VS AI／無解／`#ioDialog`／每日／`de`/`ar`／`offline.html` 全過、`0` error）
+- **待實機與線上驗證**：iPhone/iPad Safari 與 Android Chrome 實體觸控／鍵盤／加入主畫面／安全區、線上 Pages 部署、GoatCounter 實送、公開目錄同步與手機掃正式 QR。
+
+## 已知限制與下一步
+- 無阻礙項；冷卻期解除後執行上方一鍵補發布指令即可上線並同步 `webApps`。
