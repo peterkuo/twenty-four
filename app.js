@@ -279,6 +279,22 @@
     }
   }
 
+  function cleanup() {
+    stopTimer();
+    if (toastTimer) {
+      clearTimeout(toastTimer);
+      toastTimer = null;
+    }
+  }
+
+  function syncTimerToStatus() {
+    if (state && state.status === 'playing') {
+      if (!timerHandle) startTimer();
+    } else {
+      stopTimer();
+    }
+  }
+
   function startTimer() {
     stopTimer();
     roundStartPerf = performance.now() - (state.elapsedMs || 0);
@@ -290,12 +306,12 @@
       state.elapsedMs = Math.max(0, Math.round(performance.now() - roundStartPerf));
       if ($('hudTime')) $('hudTime').textContent = Core.formatDuration(state.elapsedMs);
       if (state.playMode === 'vsai' && aiPlan && !state.puzzleId && !state.dailyKey) {
-        updateAiProgress();
+        updateAiProgress(true);
       }
     }, 200);
   }
 
-  function updateAiProgress() {
+  function updateAiProgress(allowFinish) {
     const bar = $('aiRaceBar');
     if (!bar || !aiPlan) return;
     const elapsed = state.elapsedMs || 0;
@@ -308,7 +324,7 @@
       } else if (aiPlan.willSolve && elapsed >= aiPlan.thinkMs) {
         const sec = (aiPlan.thinkMs / 1000).toFixed(1);
         $('aiRaceStatus').textContent = t('aiSolvedAt', { sec });
-        if (state.status === 'playing') {
+        if (allowFinish && state.status === 'playing') {
           state.status = 'ai_won';
           state.finalExpr = aiPlan.revealExpr;
           stopTimer();
@@ -458,6 +474,7 @@
     roundRecorded = true;
     const ms = Math.max(0, Math.round(state.elapsedMs || 0));
 
+    const wasDailyDone = Boolean(state.dailyKey && state.dailyResults.every(Boolean));
     if (state.dailyKey) {
       const results = state.dailyResults.slice();
       results[state.dailyIndex] = {
@@ -483,7 +500,7 @@
       stats.streak = 0;
       if (state.playMode === 'vsai') stats.vsAiLosses++;
     }
-    if (state.dailyKey && state.dailyIndex === 9 && state.dailyResults.every(Boolean)) {
+    if (state.dailyKey && state.dailyIndex === 9 && !wasDailyDone && state.dailyResults.every(Boolean)) {
       stats.dailyCompleted++;
     }
     saveStats();
@@ -551,6 +568,8 @@
     if (state.status === 'won') {
       stopTimer();
       recordRoundOutcome('won');
+    } else if (state.status !== 'playing') {
+      stopTimer();
     }
     renderAll();
   }
@@ -573,7 +592,7 @@
     state = res.state;
     selectedUid = null;
     selectedOp = null;
-    if (state.status === 'playing' && !timerHandle) startTimer();
+    syncTimerToStatus();
     renderAll();
   }
 
@@ -585,7 +604,7 @@
     state = res.state;
     selectedUid = null;
     selectedOp = null;
-    if (state.status === 'won') stopTimer();
+    syncTimerToStatus();
     renderAll();
   }
 
@@ -715,7 +734,7 @@
     const aiBar = $('aiRaceBar');
     if (aiBar) {
       aiBar.hidden = !(state.playMode === 'vsai' && aiPlan && !state.puzzleId && !state.dailyKey);
-      if (!aiBar.hidden) updateAiProgress();
+      if (!aiBar.hidden) updateAiProgress(false);
     }
 
     // Highlight first-step hint slots if eval hint stage >= 1 and at initial 4 cards
@@ -852,7 +871,7 @@
       nextBtn.textContent = t('newRound');
     } else if (state.status === 'ai_won') {
       headline.textContent = t('aiWonTitle');
-      sub.textContent = t('aiWonSub', { lv: state.aiLevel, sec: (aiPlan ? aiPlan.thinkMs / 1000 : 0).toFixed(1) });
+      sub.textContent = t('aiWonSub', { lv: state.aiLevel, sec: (aiPlan ? aiPlan.thinkMs / 1000 : (state.elapsedMs || 0) / 1000).toFixed(1) });
       exprEl.textContent = state.finalExpr === 'NO_SOLUTION' ? t('noSolutionBtn') : state.finalExpr + ' = ' + state.rules.target;
       exprEl.hidden = false;
       nextBtn.textContent = t('nextRound');
@@ -909,6 +928,7 @@
         state = res.state;
         selectedUid = null;
         selectedOp = null;
+        syncTimerToStatus();
         renderAll();
       }
     });
@@ -934,6 +954,7 @@
           state = res.state;
           selectedUid = null;
           selectedOp = null;
+          syncTimerToStatus();
           renderAll();
         }
       });
@@ -1439,6 +1460,7 @@
 
   window.addEventListener('error', ev => showFatal(ev.error || ev.message));
   window.addEventListener('unhandledrejection', ev => showFatal(ev.reason));
+  window.addEventListener('pagehide', cleanup);
 
   // Public helpers for service worker update safety & E2E verification
   window.twentyFourCanRefresh = () => !state || state.status !== 'playing' || state.steps.length === 0;

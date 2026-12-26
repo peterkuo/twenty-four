@@ -98,3 +98,20 @@ node tools/catalog.mjs --refresh
 - **正式網址 / Pages**：[https://peterkuo.github.io/twenty-four/](https://peterkuo.github.io/twenty-four/)（`main` / `/` 已啟用）
 - **交付版本**：`v001`（程式提交 `c0ae9aacb29e067ab1dc9f0fb97e19b3eb6d118e`，純交接紀錄不升版）
 - **公開目錄佇列**：已投遞進 `webapp-kit` `directory-queue`，待全批補推完成後合批同步至 `webApps`。
+
+## 七點式靜態審查與 1,000 局無頭壓測紀錄（2026-12-26）
+- **修復 Bug 數**：6 項（最小局部 Diff，涵蓋 `twenty-four-core.js` 與 `app.js`，並重建 `offline.html`）
+  1. `twenty-four-core.js` `frac()`：移除 `n | 0` 回退，嚴格拒絕 `NaN`/`Infinity`/非安全整數／非數值並回傳 `null`（防 `NaN`/`Infinity` 穿透為 `0`）。
+  2. `twenty-four-core.js` `cardCode()`：補 `!Number.isInteger(id)` 防 `NaN`/浮點繞過 `0..51` 範圍檢查回傳 `'Cundefined'`。
+  3. `twenty-four-core.js` `normalizeRules()`：排除 `boolean`/`null`/`''` 穿透 `Number(true) === 1` 目標值檢查。
+  4. `twenty-four-core.js` `importRecord()`：匯入 `claimed_unsolvable_ok`/`claimed_unsolvable_wrong` 補呼叫 `pushSnapshot(st)` 對齊 `history` 狀態；補保留 `ai_won` 狀態與 `finalExpr`（並於 `app.js` `renderResultOverlay()` 以 `elapsedMs` 作 `aiPlan` 缺省秒數回退）。
+  5. `app.js` `syncTimerToStatus()` & `updateAiProgress(allowFinish)`：統一於 `handleUndo`/`handleForward`/`handleCardClick`/`renderMoveLog` 跳步同步啟停計時器；`renderTable()` 改傳 `allowFinish = false` 消除渲染期改寫 `state.status` 與遞迴重呼 `renderAll()`。
+  6. `app.js` `cleanup()` & `recordRoundOutcome()`：補集中式 `cleanup()`（`pagehide` 清除 `timerHandle` 與 `toastTimer`）；以 `wasDailyDone` 防重玩每日第 10 題重複累加 `stats.dailyCompleted`。
+- **新增工具**：`tools/state-test.mjs`（介接 `../../webapp-kit/tools/shared-invariants.mjs`，涵蓋 10% 重複 `reqId`、10% 舊 `seq`、5% `controllerEpoch` 重連切換與紀錄匯出匯入、每 5 步 JSON 往返與資訊隔離、`slots.length + steps.length === 4` 守恆、`deriveUIState` 非突變與每 100 局記憶體檢查）。
+- **驗證結果**：
+  - `node tools/state-test.mjs`：`PASS: [twenty-four] 1000 games, 0 errors`
+  - `node tools/offline.mjs`：重建成功
+  - `node --test tools/verify.mjs`：`16/16` 通過
+  - `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs C:\projects\webApp\twenty-four`：`0 error(s), 0 warn(s)`
+  - 既有品質閘門回歸：`test-properties`（`45` OK）、`test-record-share`（OK）、`test-differential`（`2954` 100% match）、`test-mutation`（`12/12 KILLED`）
+- **KNOWN_BUGS_CANDIDATE**：無（本次修復全屬既有 `KNOWN_BUGS.md` #6/#7/#10/#17/#20 範疇）

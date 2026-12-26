@@ -2978,15 +2978,12 @@ if (typeof module !== 'undefined' && module.exports) {
   }
 
   function frac(n, d) {
-    const num = n | 0;
-    const den = d === undefined ? 1 : (d | 0);
-    // Support larger safe integers without 32-bit truncation
-    const rn = typeof n === 'number' && Number.isSafeInteger(n) ? n : num;
-    const rd = d === undefined ? 1 : (typeof d === 'number' && Number.isSafeInteger(d) ? d : den);
-    if (rd === 0) return null;
-    if (rn === 0) return { n: 0, d: 1 };
+    if (typeof n !== 'number' || !Number.isSafeInteger(n)) return null;
+    const rd = d === undefined ? 1 : d;
+    if (typeof rd !== 'number' || !Number.isSafeInteger(rd) || rd === 0) return null;
+    if (n === 0) return { n: 0, d: 1 };
     const sign = rd < 0 ? -1 : 1;
-    const sn = rn * sign;
+    const sn = n * sign;
     const sd = rd * sign;
     const g = gcd(sn, sd);
     const fn = sn / g;
@@ -3019,7 +3016,7 @@ if (typeof module !== 'undefined' && module.exports) {
   function suitOf(id) { return (id / 13) | 0; }
   function faceOf(id) { return id % 13; }
   function cardCode(id) {
-    if (id < 0 || id > 51) return '??';
+    if (!Number.isInteger(id) || id < 0 || id > 51) return '??';
     return SUIT_CODE[suitOf(id)] + FACE_TEXT[faceOf(id)];
   }
   function parseCard(str) {
@@ -3035,7 +3032,8 @@ if (typeof module !== 'undefined' && module.exports) {
   function normalizeRules(input) {
     const srcObj = input && typeof input === 'object' ? input : {};
     const range = srcObj.range === '13' || srcObj.range === 'jqk1' ? srcObj.range : '10';
-    const rawTarget = Number(srcObj.target);
+    const tIn = srcObj.target;
+    const rawTarget = (typeof tIn === 'boolean' || tIn === null || tIn === '') ? NaN : Number(tIn);
     const target = Number.isInteger(rawTarget) && rawTarget >= 1 && rawTarget <= 99 ? rawTarget : 24;
     const allowUnsolvable = Boolean(srcObj.allowUnsolvable);
     return { range, target, allowUnsolvable };
@@ -4022,6 +4020,11 @@ if (typeof module !== 'undefined' && module.exports) {
     } else if (status === 'claimed_unsolvable_ok' || status === 'claimed_unsolvable_wrong') {
       st.status = status;
       st.finalExpr = expr;
+      pushSnapshot(st);
+    } else if (status === 'ai_won') {
+      st.status = 'ai_won';
+      st.finalExpr = expr;
+      pushSnapshot(st);
     } else if (map.Steps && map.Steps !== '-') {
       // Replay step-by-step display if partial progress
       const rawSteps = map.Steps.split(' ; ');
@@ -4494,6 +4497,22 @@ if (typeof module !== 'undefined' && module.exports) {
     }
   }
 
+  function cleanup() {
+    stopTimer();
+    if (toastTimer) {
+      clearTimeout(toastTimer);
+      toastTimer = null;
+    }
+  }
+
+  function syncTimerToStatus() {
+    if (state && state.status === 'playing') {
+      if (!timerHandle) startTimer();
+    } else {
+      stopTimer();
+    }
+  }
+
   function startTimer() {
     stopTimer();
     roundStartPerf = performance.now() - (state.elapsedMs || 0);
@@ -4505,12 +4524,12 @@ if (typeof module !== 'undefined' && module.exports) {
       state.elapsedMs = Math.max(0, Math.round(performance.now() - roundStartPerf));
       if ($('hudTime')) $('hudTime').textContent = Core.formatDuration(state.elapsedMs);
       if (state.playMode === 'vsai' && aiPlan && !state.puzzleId && !state.dailyKey) {
-        updateAiProgress();
+        updateAiProgress(true);
       }
     }, 200);
   }
 
-  function updateAiProgress() {
+  function updateAiProgress(allowFinish) {
     const bar = $('aiRaceBar');
     if (!bar || !aiPlan) return;
     const elapsed = state.elapsedMs || 0;
@@ -4523,7 +4542,7 @@ if (typeof module !== 'undefined' && module.exports) {
       } else if (aiPlan.willSolve && elapsed >= aiPlan.thinkMs) {
         const sec = (aiPlan.thinkMs / 1000).toFixed(1);
         $('aiRaceStatus').textContent = t('aiSolvedAt', { sec });
-        if (state.status === 'playing') {
+        if (allowFinish && state.status === 'playing') {
           state.status = 'ai_won';
           state.finalExpr = aiPlan.revealExpr;
           stopTimer();
@@ -4673,6 +4692,7 @@ if (typeof module !== 'undefined' && module.exports) {
     roundRecorded = true;
     const ms = Math.max(0, Math.round(state.elapsedMs || 0));
 
+    const wasDailyDone = Boolean(state.dailyKey && state.dailyResults.every(Boolean));
     if (state.dailyKey) {
       const results = state.dailyResults.slice();
       results[state.dailyIndex] = {
@@ -4698,7 +4718,7 @@ if (typeof module !== 'undefined' && module.exports) {
       stats.streak = 0;
       if (state.playMode === 'vsai') stats.vsAiLosses++;
     }
-    if (state.dailyKey && state.dailyIndex === 9 && state.dailyResults.every(Boolean)) {
+    if (state.dailyKey && state.dailyIndex === 9 && !wasDailyDone && state.dailyResults.every(Boolean)) {
       stats.dailyCompleted++;
     }
     saveStats();
@@ -4766,6 +4786,8 @@ if (typeof module !== 'undefined' && module.exports) {
     if (state.status === 'won') {
       stopTimer();
       recordRoundOutcome('won');
+    } else if (state.status !== 'playing') {
+      stopTimer();
     }
     renderAll();
   }
@@ -4788,7 +4810,7 @@ if (typeof module !== 'undefined' && module.exports) {
     state = res.state;
     selectedUid = null;
     selectedOp = null;
-    if (state.status === 'playing' && !timerHandle) startTimer();
+    syncTimerToStatus();
     renderAll();
   }
 
@@ -4800,7 +4822,7 @@ if (typeof module !== 'undefined' && module.exports) {
     state = res.state;
     selectedUid = null;
     selectedOp = null;
-    if (state.status === 'won') stopTimer();
+    syncTimerToStatus();
     renderAll();
   }
 
@@ -4930,7 +4952,7 @@ if (typeof module !== 'undefined' && module.exports) {
     const aiBar = $('aiRaceBar');
     if (aiBar) {
       aiBar.hidden = !(state.playMode === 'vsai' && aiPlan && !state.puzzleId && !state.dailyKey);
-      if (!aiBar.hidden) updateAiProgress();
+      if (!aiBar.hidden) updateAiProgress(false);
     }
 
     // Highlight first-step hint slots if eval hint stage >= 1 and at initial 4 cards
@@ -5067,7 +5089,7 @@ if (typeof module !== 'undefined' && module.exports) {
       nextBtn.textContent = t('newRound');
     } else if (state.status === 'ai_won') {
       headline.textContent = t('aiWonTitle');
-      sub.textContent = t('aiWonSub', { lv: state.aiLevel, sec: (aiPlan ? aiPlan.thinkMs / 1000 : 0).toFixed(1) });
+      sub.textContent = t('aiWonSub', { lv: state.aiLevel, sec: (aiPlan ? aiPlan.thinkMs / 1000 : (state.elapsedMs || 0) / 1000).toFixed(1) });
       exprEl.textContent = state.finalExpr === 'NO_SOLUTION' ? t('noSolutionBtn') : state.finalExpr + ' = ' + state.rules.target;
       exprEl.hidden = false;
       nextBtn.textContent = t('nextRound');
@@ -5124,6 +5146,7 @@ if (typeof module !== 'undefined' && module.exports) {
         state = res.state;
         selectedUid = null;
         selectedOp = null;
+        syncTimerToStatus();
         renderAll();
       }
     });
@@ -5149,6 +5172,7 @@ if (typeof module !== 'undefined' && module.exports) {
           state = res.state;
           selectedUid = null;
           selectedOp = null;
+          syncTimerToStatus();
           renderAll();
         }
       });
@@ -5654,6 +5678,7 @@ if (typeof module !== 'undefined' && module.exports) {
 
   window.addEventListener('error', ev => showFatal(ev.error || ev.message));
   window.addEventListener('unhandledrejection', ev => showFatal(ev.reason));
+  window.addEventListener('pagehide', cleanup);
 
   // Public helpers for service worker update safety & E2E verification
   window.twentyFourCanRefresh = () => !state || state.status !== 'playing' || state.steps.length === 0;

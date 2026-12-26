@@ -30,15 +30,12 @@
   }
 
   function frac(n, d) {
-    const num = n | 0;
-    const den = d === undefined ? 1 : (d | 0);
-    // Support larger safe integers without 32-bit truncation
-    const rn = typeof n === 'number' && Number.isSafeInteger(n) ? n : num;
-    const rd = d === undefined ? 1 : (typeof d === 'number' && Number.isSafeInteger(d) ? d : den);
-    if (rd === 0) return null;
-    if (rn === 0) return { n: 0, d: 1 };
+    if (typeof n !== 'number' || !Number.isSafeInteger(n)) return null;
+    const rd = d === undefined ? 1 : d;
+    if (typeof rd !== 'number' || !Number.isSafeInteger(rd) || rd === 0) return null;
+    if (n === 0) return { n: 0, d: 1 };
     const sign = rd < 0 ? -1 : 1;
-    const sn = rn * sign;
+    const sn = n * sign;
     const sd = rd * sign;
     const g = gcd(sn, sd);
     const fn = sn / g;
@@ -71,7 +68,7 @@
   function suitOf(id) { return (id / 13) | 0; }
   function faceOf(id) { return id % 13; }
   function cardCode(id) {
-    if (id < 0 || id > 51) return '??';
+    if (!Number.isInteger(id) || id < 0 || id > 51) return '??';
     return SUIT_CODE[suitOf(id)] + FACE_TEXT[faceOf(id)];
   }
   function parseCard(str) {
@@ -87,7 +84,8 @@
   function normalizeRules(input) {
     const srcObj = input && typeof input === 'object' ? input : {};
     const range = srcObj.range === '13' || srcObj.range === 'jqk1' ? srcObj.range : '10';
-    const rawTarget = Number(srcObj.target);
+    const tIn = srcObj.target;
+    const rawTarget = (typeof tIn === 'boolean' || tIn === null || tIn === '') ? NaN : Number(tIn);
     const target = Number.isInteger(rawTarget) && rawTarget >= 1 && rawTarget <= 99 ? rawTarget : 24;
     const allowUnsolvable = Boolean(srcObj.allowUnsolvable);
     return { range, target, allowUnsolvable };
@@ -1074,6 +1072,11 @@
     } else if (status === 'claimed_unsolvable_ok' || status === 'claimed_unsolvable_wrong') {
       st.status = status;
       st.finalExpr = expr;
+      pushSnapshot(st);
+    } else if (status === 'ai_won') {
+      st.status = 'ai_won';
+      st.finalExpr = expr;
+      pushSnapshot(st);
     } else if (map.Steps && map.Steps !== '-') {
       // Replay step-by-step display if partial progress
       const rawSteps = map.Steps.split(' ; ');
