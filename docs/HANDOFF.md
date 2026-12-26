@@ -1,7 +1,7 @@
 # 專案交接 (`twenty-four`)
 
-> 最後更新：2026-12-25
-> 當前版號：`v001`（本機 6 道品質驗收全過＋Git 初始提交完成，**暫緩 `gh repo create` 待冷卻期結束統一補發布**）
+> 最後更新：2026-12-26
+> 當前版號：`v002`（依 `docs/REVIEW.md` 完成 Top 3 與關鍵 Bug 修繕，全品質閘門與 E2E 驗收通過）
 
 ## 目標與使用情境
 - 撲克牌類家族第 36 款壓軸作品「二十四點 (24 Point Card Game)」：經典 4 張撲克牌數學益智解謎，採用零浮點誤差精確有理數（`num / den`＋GCD 約分）引擎。
@@ -115,3 +115,11 @@ node tools/catalog.mjs --refresh
   - `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs C:\projects\webApp\twenty-four`：`0 error(s), 0 warn(s)`
   - 既有品質閘門回歸：`test-properties`（`45` OK）、`test-record-share`（OK）、`test-differential`（`2954` 100% match）、`test-mutation`（`12/12 KILLED`）
 - **KNOWN_BUGS_CANDIDATE**：無（本次修復全屬既有 `KNOWN_BUGS.md` #6/#7/#10/#17/#20 範疇）
+
+## v002 產品評審修繕紀錄（2026-12-26）
+- **依據**：`docs/REVIEW.md`（原評分 79）Top 3 與關鍵 Bug 完整修繕，版號升至 `v002` 並重建 `offline.html`。
+- **主要變更**：
+  1. **接回進度持久化與防誤洗（Top 1）**：`boot()` 無 Hash 時讀取 `STATE_KEY` 恢復上次牌局、每日 10 題 `dailyIndex` / `dailyResults` 或名題；頂列 `#levelSelect` 依模式明確顯示「難度 Lv.X」或「AI Lv.X」，且於每日挑戰、名題或已走步數的進行中牌局切換等級時不再無預警洗局（改為 Toast 提示下一局套用）；`replayCurrentDeal()` 標記重玩局避免重複灌水 `Solved` / `Streak`；`resetStatsBtn` 加入兩段式確認防誤清空（R099）。
+  2. **首屏 80/20 大掃除（Top 2）**：桌機端（`≥ 960px`）隱藏 `.table-bottom-bar` 消除重複工具列；行動端（`≤ 959px`）預設收折 `#exprForm` 並以 `#exprToggleBtn` 切換、補上 `#tableRedoBtn`（`↷ 前進`）且行動按鈕全面對齊 `≥ 44px` 熱區（R100）；牌桌頂部新增首屏膠囊列（`隨機 ｜ 每日 ｜ 傳奇名題`）並活化 `#dailySkipBtn` 每日跳過鍵；收斂 `.hint-glow` 與 AI 進度條至無印低彩度色票，移除 `? Help` 內重複的外觀設定。
+  3. **擴充 Lv.5/6 題庫、分享戰書與操作修正（Top 3）**：`twenty-four-core.js` 的 `generateDeal()` 改採 40% 經典分數池＋60% 稀缺 1–2 解高難題混抽，打破 6–10 題循環；`handleOpClick()` 未選牌時改以 Top-Layer Toast 提示不偷選第 1 張牌；過關分享（`openShareDialog`）自動帶入不劇透算式的耗時／題號戰書文案；同步補齊 `locales.js` 18 語系鍵值。
+- **驗證結果**：`node tools/offline.mjs` 重建通過；`verify.mjs`（16/16）、`test-properties`（45 OK）、`test-record-share`（OK）、`test-differential`（2954 100%）、`test-mutation`（12/12 KILLED）、`calibrate-levels`（OK）、`state-test`（1000 games, 0 errors）、`stability-lint`（0/0）、`test-e2e-edge`（desktop/mobile 0px overflow, errors=0）、`stability-smoke`（5/5）全數通過。

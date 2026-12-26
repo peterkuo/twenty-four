@@ -118,6 +118,10 @@
   let evalHintStage = 0; // 0 = summary only, 1 = step 1 hint, 2 = all solutions
   let evalCache = null;
   let roundRecorded = false;
+  let isReplayRound = false;
+  let exprPanelOpen = false;
+  let resetConfirmArmed = false;
+  let resetConfirmTimer = null;
   let timerHandle = null;
   let roundStartPerf = 0;
   let aiPlan = null;
@@ -182,9 +186,24 @@
   function applyTheme() {
     document.documentElement.dataset.felt = prefs.felt;
     if ($('feltSelect')) $('feltSelect').value = prefs.felt;
-    if ($('helpFeltSelect')) $('helpFeltSelect').value = prefs.felt;
     if ($('fourColorToggle')) $('fourColorToggle').checked = prefs.fourColor;
-    if ($('helpFourColor')) $('helpFourColor').checked = prefs.fourColor;
+  }
+
+  function populateLevelSelect() {
+    const lvSel = $('levelSelect');
+    if (!lvSel) return;
+    const isVsAi = prefs.playMode === 'vsai';
+    const prefixKey = isVsAi ? 'levelAiPrefix' : 'levelDiffPrefix';
+    lvSel.setAttribute('aria-label', t(isVsAi ? 'playVsAi' : 'diffLabel'));
+    lvSel.title = t(isVsAi ? 'playVsAi' : 'diffLabel');
+    lvSel.replaceChildren();
+    for (let i = 1; i <= 6; i++) {
+      const opt = document.createElement('option');
+      opt.value = String(i);
+      opt.textContent = t(prefixKey, { lv: t('aiLevel', { n: i }) });
+      lvSel.append(opt);
+    }
+    lvSel.value = String(prefs.level);
   }
 
   function applyTranslations() {
@@ -233,18 +252,8 @@
       langSel.value = prefs.lang;
     }
 
-    // Populate difficulty / AI level selector
-    const lvSel = $('levelSelect');
-    if (lvSel) {
-      lvSel.replaceChildren();
-      for (let i = 1; i <= 6; i++) {
-        const opt = document.createElement('option');
-        opt.value = String(i);
-        opt.textContent = t('aiLevel', { n: i });
-        lvSel.append(opt);
-      }
-      lvSel.value = String(prefs.level);
-    }
+    // Populate difficulty / AI level selector with explicit mode semantics
+    populateLevelSelect();
 
     // Ensure Help update note respects installed mode dynamically via dataset
     const updateNote = $('updateStatus')?.previousElementSibling;
@@ -284,6 +293,10 @@
     if (toastTimer) {
       clearTimeout(toastTimer);
       toastTimer = null;
+    }
+    if (resetConfirmTimer) {
+      clearTimeout(resetConfirmTimer);
+      resetConfirmTimer = null;
     }
   }
 
@@ -345,17 +358,20 @@
       dealSeed: state.dealSeed,
       dailyKey: state.dailyKey,
       dailyIndex: state.dailyIndex,
+      dailyResults: Array.isArray(state.dailyResults) ? state.dailyResults : [],
       puzzleId: state.puzzleId,
       rules: state.rules,
       playMode: state.playMode,
-      aiLevel: state.aiLevel
+      aiLevel: state.aiLevel,
+      isReplay: isReplayRound
     });
   }
 
-  function beginNewState(nextState, resetEval) {
+  function beginNewState(nextState, resetEval, opts) {
     state = nextState;
     selectedUid = null;
     selectedOp = null;
+    isReplayRound = Boolean(opts && opts.isReplay);
     roundRecorded = state.status !== 'playing';
     if (resetEval !== false) {
       evalHintStage = 0;
@@ -369,6 +385,7 @@
     if ($('exprInput')) $('exprInput').value = '';
     if (state.status === 'playing') startTimer();
     else stopTimer();
+    populateLevelSelect();
     persistState();
     renderAll();
   }
@@ -437,6 +454,27 @@
     beginNewState(next, true);
   }
 
+  function skipDailyDeal() {
+    if (!state || !state.dailyKey || state.status !== 'playing') return;
+    const results = state.dailyResults.slice();
+    results[state.dailyIndex] = {
+      solved: false,
+      skipped: true,
+      ms: Math.max(0, Math.round(state.elapsedMs || 0))
+    };
+    state.dailyResults = results;
+    persistState();
+    if (state.dailyIndex >= 9) {
+      state.status = 'won';
+      state.finalExpr = '';
+      stopTimer();
+      renderAll();
+      return;
+    }
+    toast(t('toastDailySkipped'));
+    advanceDaily();
+  }
+
   function loadPuzzle(puzzleId) {
     const next = Core.createPuzzleState(puzzleId, 'solo', prefs.level);
     if (!next) return false;
@@ -457,7 +495,7 @@
       playMode: state.playMode,
       aiLevel: state.aiLevel
     });
-    beginNewState(next, true);
+    beginNewState(next, true, { isReplay: true });
   }
 
   function savePrefs() {
@@ -468,7 +506,7 @@
     safeSet(STATS_KEY, stats);
   }
 
-  // Practice puzzles (state.puzzleId) must NEVER overwrite cumulative general stats
+  // Practice puzzles (state.puzzleId) and replayed deals (isReplayRound) must NEVER inflate cumulative general stats
   function recordRoundOutcome(outcome) {
     if (roundRecorded) return;
     roundRecorded = true;
@@ -477,15 +515,19 @@
     const wasDailyDone = Boolean(state.dailyKey && state.dailyResults.every(Boolean));
     if (state.dailyKey) {
       const results = state.dailyResults.slice();
-      results[state.dailyIndex] = {
-        solved: outcome === 'won' || outcome === 'claimed_unsolvable_ok',
-        skipped: outcome !== 'won' && outcome !== 'claimed_unsolvable_ok',
-        ms
-      };
-      state.dailyResults = results;
+      const prev = results[state.dailyIndex];
+      if (!prev || !prev.solved) {
+        results[state.dailyIndex] = {
+          solved: outcome === 'won' || outcome === 'claimed_unsolvable_ok',
+          skipped: outcome !== 'won' && outcome !== 'claimed_unsolvable_ok',
+          ms
+        };
+        state.dailyResults = results;
+      }
+      persistState();
     }
 
-    if (state.puzzleId) return;
+    if (state.puzzleId || isReplayRound) return;
 
     stats.attempted++;
     const lv = Math.max(1, Math.min(6, state.solverDifficulty || 1));
@@ -578,7 +620,8 @@
     if (!state || (state.status !== 'playing' && state.status !== 'wrong_final')) return;
     if (state.slots.length < 2) return;
     if (selectedUid === null) {
-      selectedUid = state.slots[0].uid;
+      toast(t('toastPickFirstCard'));
+      return;
     }
     selectedOp = selectedOp === op ? null : op;
     renderTable();
@@ -655,9 +698,18 @@
     for (const id of ['undoBtn', 'tableUndoBtn']) {
       if ($(id)) $(id).disabled = !canUndo;
     }
-    if ($('redoBtn')) $('redoBtn').disabled = !canFwd;
+    for (const id of ['redoBtn', 'tableRedoBtn']) {
+      if ($(id)) $(id).disabled = !canFwd;
+    }
     if ($('evalToggleBtn')) {
       $('evalToggleBtn').setAttribute('aria-pressed', String(evalEnabled));
+    }
+    if ($('exprToggleBtn')) {
+      $('exprToggleBtn').classList.toggle('active', exprPanelOpen);
+      $('exprToggleBtn').setAttribute('aria-expanded', String(exprPanelOpen));
+    }
+    if ($('exprForm')) {
+      $('exprForm').classList.toggle('is-open', exprPanelOpen);
     }
     const playing = Boolean(state && (state.status === 'playing' || state.status === 'wrong_final'));
     for (const id of ['opAdd', 'opSub', 'opMul', 'opDiv']) {
@@ -678,6 +730,11 @@
     else if (state.dailyKey) badge.textContent = t('modeDaily', { cur: state.dailyIndex + 1 });
     else if (state.playMode === 'vsai') badge.textContent = t('modeVsAi', { n: state.aiLevel });
     else badge.textContent = t('modeDeal', { n: state.dealSeed });
+
+    // Sync active state of quick mode pills
+    if ($('quickRandomBtn')) $('quickRandomBtn').classList.toggle('active', !state.dailyKey && !state.puzzleId);
+    if ($('dailyBtn')) $('dailyBtn').classList.toggle('active', Boolean(state.dailyKey));
+    if ($('puzzleBtn')) $('puzzleBtn').classList.toggle('active', Boolean(state.puzzleId));
 
     const r = state.rules;
     const rangeTag = r.range === '13' ? t('tagRange13') : r.range === 'jqk1' ? t('tagRange1') : t('tagRange10');
@@ -711,6 +768,7 @@
       }
     }
     if ($('dailyProgressText')) $('dailyProgressText').textContent = (state.dailyIndex + 1) + '/10';
+    if ($('dailySkipBtn')) $('dailySkipBtn').hidden = state.status !== 'playing';
   }
 
   function renderPuzzleBanner() {
@@ -861,8 +919,10 @@
         headline.textContent = t('wonTitle');
         sub.textContent = t('wonSub', { target: state.rules.target, sec, diff: t('aiLevel', { n: state.solverDifficulty || 1 }) });
       }
-      exprEl.textContent = state.finalExpr + ' = ' + state.rules.target;
-      exprEl.hidden = false;
+      if (state.finalExpr) {
+        exprEl.textContent = state.finalExpr + ' = ' + state.rules.target;
+        exprEl.hidden = false;
+      }
       nextBtn.textContent = t('nextRound');
     } else if (state.status === 'wrong_final') {
       headline.textContent = t('wrongFinalTitle', { val: Core.fStr(state.slots[0]?.val), target: state.rules.target });
@@ -882,8 +942,10 @@
     } else if (state.status === 'claimed_unsolvable_wrong') {
       headline.textContent = t('noSolWrongTitle');
       sub.textContent = t('noSolWrongSub', { n: evalCache?.solutionCount || 1 });
-      exprEl.textContent = state.finalExpr + ' = ' + state.rules.target;
-      exprEl.hidden = false;
+      if (state.finalExpr) {
+        exprEl.textContent = state.finalExpr + ' = ' + state.rules.target;
+        exprEl.hidden = false;
+      }
       nextBtn.textContent = t('nextRound');
     }
   }
@@ -1096,10 +1158,28 @@
     $('modeDialog').showModal();
   }
 
+  function buildShareChallengeText() {
+    if (!state || state.status !== 'won') return '';
+    const sec = ((state.elapsedMs || 0) / 1000).toFixed(1);
+    const diff = t('aiLevel', { n: state.solverDifficulty || 1 });
+    if (state.puzzleId) {
+      const pz = Core.CLASSIC_PUZZLES.find(p => p.id === state.puzzleId);
+      return t('shareChallengePuzzle', { title: pz ? t(pz.nameKey) : state.puzzleId, sec });
+    }
+    if (state.dailyKey) {
+      return t('shareChallengeDaily', { cur: state.dailyIndex + 1, diff, sec });
+    }
+    return t('shareChallengeDeal', { n: state.dealSeed, diff, sec });
+  }
+
   function openShareDialog() {
     const shareUrl = buildShareUrl();
+    const challenge = buildShareChallengeText();
     $('shareUrlInput').value = shareUrl;
-    $('shareDesc').textContent = t('shareDesc');
+    $('shareDesc').textContent = challenge || t('shareDesc');
+    if ($('shareCopyLinkBtn')) {
+      $('shareCopyLinkBtn').textContent = challenge ? t('copyChallenge') : t('copyLink');
+    }
     const qrBox = $('shareQrBox');
     qrBox.replaceChildren();
     try {
@@ -1208,11 +1288,13 @@
       const lv = Math.max(1, Math.min(6, Number(e.target.value) || 3));
       prefs.level = lv;
       savePrefs();
-      if (state.puzzleId) {
-        startDeal(state.dealSeed, prefs.rules, lv);
-      } else {
-        startRandomDeal();
+      const lvText = t(prefs.playMode === 'vsai' ? 'levelAiPrefix' : 'levelDiffPrefix', { lv: t('aiLevel', { n: lv }) });
+      // Never wipe an active Daily Challenge or an in-progress deal with moves already made
+      if (state && (state.dailyKey || state.puzzleId || (state.status === 'playing' && state.steps.length > 0))) {
+        toast(t('toastLevelNextRound', { lv: lvText }));
+        return;
       }
+      startRandomDeal();
     });
 
     $('shareBtn')?.addEventListener('click', openShareDialog);
@@ -1225,6 +1307,19 @@
     $('tableUndoBtn')?.addEventListener('click', handleUndo);
     $('resultUndoBtn')?.addEventListener('click', handleUndo);
     $('redoBtn')?.addEventListener('click', handleForward);
+    $('tableRedoBtn')?.addEventListener('click', handleForward);
+
+    $('exprToggleBtn')?.addEventListener('click', () => {
+      exprPanelOpen = !exprPanelOpen;
+      renderActionButtons();
+      if (exprPanelOpen && $('exprInput')) $('exprInput').focus();
+    });
+
+    $('quickRandomBtn')?.addEventListener('click', () => {
+      if (state && !state.dailyKey && !state.puzzleId) return;
+      startRandomDeal();
+    });
+    $('dailySkipBtn')?.addEventListener('click', skipDailyDeal);
 
     const toggleEval = () => {
       evalEnabled = !evalEnabled;
@@ -1293,6 +1388,21 @@
     $('exprForm')?.addEventListener('submit', handleExprSubmit);
 
     $('resetStatsBtn')?.addEventListener('click', () => {
+      const btn = $('resetStatsBtn');
+      if (!resetConfirmArmed) {
+        resetConfirmArmed = true;
+        if (btn) btn.textContent = t('confirmReset');
+        toast(t('toastResetConfirm'));
+        clearTimeout(resetConfirmTimer);
+        resetConfirmTimer = setTimeout(() => {
+          resetConfirmArmed = false;
+          if (btn) btn.textContent = t('resetStats');
+        }, 3500);
+        return;
+      }
+      resetConfirmArmed = false;
+      clearTimeout(resetConfirmTimer);
+      if (btn) btn.textContent = t('resetStats');
       stats = defaultStats();
       saveStats();
       renderStats();
@@ -1353,19 +1463,6 @@
       $('modeDialog').close();
     });
 
-    // Live appearance toggles inside Help dialog
-    $('helpFeltSelect')?.addEventListener('change', e => {
-      prefs.felt = e.target.value;
-      savePrefs();
-      applyTheme();
-    });
-    $('helpFourColor')?.addEventListener('change', e => {
-      prefs.fourColor = e.target.checked;
-      savePrefs();
-      applyTheme();
-      renderTable();
-    });
-
     // IO dialog actions
     $('ioCopyBtn')?.addEventListener('click', () => copyText($('ioTextarea').value, t('toastRecordCopied')));
     $('ioDownloadBtn')?.addEventListener('click', () => {
@@ -1389,11 +1486,18 @@
     });
 
     // Share dialog actions
-    $('shareCopyLinkBtn')?.addEventListener('click', () => copyText($('shareUrlInput').value, t('toastCopied')));
+    $('shareCopyLinkBtn')?.addEventListener('click', () => {
+      const url = $('shareUrlInput').value;
+      const challenge = buildShareChallengeText();
+      copyText(challenge ? challenge + '\n' + url : url, t('toastCopied'));
+    });
     $('shareCopyRecordBtn')?.addEventListener('click', () => copyText(Core.exportRecord(state), t('toastRecordCopied')));
     $('shareNativeBtn')?.addEventListener('click', () => {
       if (typeof navigator.share === 'function') {
-        navigator.share({ title: t('appTitle'), url: $('shareUrlInput').value }).catch(() => {});
+        const challenge = buildShareChallengeText();
+        const payload = { title: t('appTitle'), url: $('shareUrlInput').value };
+        if (challenge) payload.text = challenge;
+        navigator.share(payload).catch(() => {});
       }
     });
 
@@ -1489,6 +1593,50 @@
     getStats: () => Object.assign({}, stats, { byLevel: Object.assign({}, stats.byLevel) })
   };
 
+  function restoreSavedState() {
+    const saved = safeGet(STATE_KEY);
+    if (!saved || typeof saved !== 'object') return false;
+    const r = Core.normalizeRules(saved.rules || prefs.rules);
+    if (saved.puzzleId && Core.CLASSIC_PUZZLES.some(p => p.id === saved.puzzleId)) {
+      return loadPuzzle(saved.puzzleId);
+    }
+    if (saved.dailyKey && Core.isValidDailyKey(saved.dailyKey)) {
+      const idx = Number.isInteger(saved.dailyIndex) && saved.dailyIndex >= 0 && saved.dailyIndex < 10 ? saved.dailyIndex : 0;
+      const results = Array.isArray(saved.dailyResults) && saved.dailyResults.length === 10
+        ? saved.dailyResults.map(item => (item && typeof item === 'object'
+          ? { solved: Boolean(item.solved), skipped: Boolean(item.skipped), ms: Math.max(0, Number(item.ms) || 0) }
+          : null))
+        : new Array(10).fill(null);
+      prefs.rules = r;
+      prefs.playMode = 'solo';
+      dailyDeals = Core.dailySequence(saved.dailyKey, r);
+      const dealt = dailyDeals[idx];
+      if (!dealt) return false;
+      const next = Core.createGameState({
+        dealSeed: dealt.dealSeed,
+        dailyKey: saved.dailyKey,
+        dailyIndex: idx,
+        dailyResults: results,
+        cards: dealt.cards,
+        rules: r,
+        playMode: 'solo',
+        aiLevel: prefs.level
+      });
+      beginNewState(next, true, { isReplay: Boolean(saved.isReplay) });
+      return true;
+    }
+    const seed = parseInt(saved.dealSeed, 10);
+    if (Number.isInteger(seed) && seed > 0) {
+      const lv = Number.isInteger(saved.aiLevel) && saved.aiLevel >= 1 && saved.aiLevel <= 6 ? saved.aiLevel : prefs.level;
+      prefs.rules = r;
+      prefs.playMode = saved.playMode === 'vsai' ? 'vsai' : 'solo';
+      prefs.level = lv;
+      startDeal(seed, r, lv);
+      return true;
+    }
+    return false;
+  }
+
   function boot() {
     applyTheme();
     applyTranslations();
@@ -1504,7 +1652,7 @@
       prefs.rules = r;
       savePrefs();
       startDeal(route.dealSeed, r, prefs.level);
-    } else {
+    } else if (!restoreSavedState()) {
       startDeal(1001, prefs.rules, prefs.level);
     }
   }

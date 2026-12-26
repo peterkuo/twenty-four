@@ -606,8 +606,10 @@
     const baseSeed = ((Number(seed) >>> 0) % 99999999) || 1001;
     const wantLv = targetLevel >= 1 && targetLevel <= 6 ? targetLevel : 0;
 
-    // Fast path for exact default target 24 & fraction/master pools
-    if (!r.allowUnsolvable && r.target === 24 && (wantLv === 5 || wantLv === 6)) {
+    // Hybrid high-difficulty pool for Lv.5/6 on target 24:
+    // ~40% classic exact-fraction masterpieces + ~60% rare 1–2 solution deals from the full deck
+    // so repeated Lv.5/6 rounds never loop over just 6–10 deals.
+    if (!r.allowUnsolvable && r.target === 24 && (wantLv === 5 || wantLv === 6) && (baseSeed % 5 < 2)) {
       const pool = (r.range === '13' && wantLv === 6) ? MASTER_POOL_13 : (r.range !== 'jqk1' ? FRACTION_POOL_10 : null);
       if (pool) {
         const candidates = [];
@@ -618,7 +620,8 @@
           }
         }
         if (candidates.length > 0) {
-          const chosen = candidates[baseSeed % candidates.length];
+          const idx = Math.floor(baseSeed / 5) % candidates.length;
+          const chosen = candidates[idx];
           return {
             dealSeed: baseSeed,
             cards: valuesToCards(chosen.vals, baseSeed),
@@ -641,7 +644,12 @@
           return { dealSeed: baseSeed, cards, values, solver: sol };
         }
       } else if (sol.solvable) {
-        if (!wantLv || sol.difficulty === wantLv) {
+        const matchHard = (wantLv === 5 || wantLv === 6) && (
+          sol.difficulty === wantLv ||
+          (wantLv === 5 && sol.solutionCount <= 2 && sol.difficulty >= 4) ||
+          (wantLv === 6 && sol.solutionCount === 1 && sol.difficulty >= 4)
+        );
+        if (!wantLv || sol.difficulty === wantLv || matchHard) {
           return { dealSeed: baseSeed, cards, values, solver: sol };
         }
         if (!bestFallback || Math.abs(sol.difficulty - wantLv) < Math.abs(bestFallback.solver.difficulty - wantLv)) {

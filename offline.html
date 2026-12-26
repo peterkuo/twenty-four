@@ -228,17 +228,46 @@ button, select, input, textarea { font: inherit; color: inherit; }
 .target-pill { border-color: rgba(242, 201, 95, 0.55); }
 .target-pill strong { color: var(--gold); font-size: 0.9rem; }
 
+/* Quick Mode Switch Pills */
+.quick-mode-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.quick-pill {
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--felt-border);
+  background: var(--felt-chip);
+  color: var(--felt-muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+}
+.quick-pill:hover { color: var(--felt-ink); border-color: rgba(242, 201, 95, 0.55); }
+.quick-pill.active {
+  background: rgba(251, 249, 244, 0.94);
+  color: var(--accent);
+  border-color: var(--gold);
+}
+
 /* Daily 10-round strip */
 .daily-strip {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
   padding: 4px 10px;
   border-radius: 999px;
   background: var(--felt-chip);
   border: 1px solid var(--felt-border);
   flex-shrink: 0;
+  flex-wrap: wrap;
 }
 .daily-dots { display: flex; gap: 4px; align-items: center; }
 .daily-dot {
@@ -257,6 +286,19 @@ button, select, input, textarea { font: inherit; color: inherit; }
 .daily-dot.solved { background: #52c47d; border-color: #52c47d; color: #112a1b; }
 .daily-dot.skipped { background: #c77b30; border-color: #c77b30; color: #fff; }
 .daily-progress-text { font-size: 0.74rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--felt-muted); }
+.daily-skip-btn {
+  min-height: 26px;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 1px solid var(--felt-border);
+  background: rgba(251, 249, 244, 0.14);
+  color: var(--felt-ink);
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.daily-skip-btn:hover { background: rgba(251, 249, 244, 0.26); }
 
 /* Hall-of-Fame Puzzle Banner */
 .puzzle-banner {
@@ -301,7 +343,7 @@ button, select, input, textarea { font: inherit; color: inherit; }
 .ai-progress-fill {
   height: 100%;
   width: 0%;
-  background: linear-gradient(90deg, #69e096 0%, #f2c95f 75%, #e26a5a 100%);
+  background: linear-gradient(90deg, #9db89c 0%, #dfc06d 72%, #c97b5d 100%);
   border-radius: 999px;
   transition: width 0.2s linear;
 }
@@ -357,9 +399,9 @@ button, select, input, textarea { font: inherit; color: inherit; }
   filter: drop-shadow(0 6px 16px rgba(105, 224, 150, 0.6));
 }
 .math-card-btn.hint-glow {
-  outline: 3.5px solid #7fe8ff;
+  outline: 3.5px solid #e5c167;
   outline-offset: -1px;
-  filter: drop-shadow(0 0 14px rgba(127, 232, 255, 0.85));
+  filter: drop-shadow(0 0 12px rgba(229, 193, 103, 0.72));
 }
 .math-card-btn.div-blocked {
   opacity: 0.42;
@@ -553,30 +595,36 @@ button, select, input, textarea { font: inherit; color: inherit; }
 }
 .expr-submit:hover { opacity: 0.92; }
 
-/* Bottom Felt Quick Controls */
+/* Bottom Felt Quick Controls — Mobile only (hidden on desktop >= 960px to avoid duplicate toolbar) */
 .table-bottom-bar {
-  display: flex;
+  display: none;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 5px;
   flex-shrink: 0;
   flex-wrap: nowrap;
 }
 .felt-btn {
-  min-height: 38px;
-  padding: 0 12px;
+  min-height: 44px;
+  padding: 0 6px;
   border-radius: 10px;
   border: 1px solid var(--felt-border);
   background: rgba(251, 249, 244, 0.92);
   color: #2c2a26;
-  font-size: 0.8rem;
+  font-size: 0.72rem;
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   min-width: 0;
 }
+.felt-btn.active {
+  background: var(--gold);
+  color: #241f12;
+  border-color: #fff3c9;
+}
 .felt-btn:disabled { opacity: 0.42; cursor: not-allowed; }
-.mobile-only-btn { display: none; }
 
 .mobile-eval-bar {
   font-size: 0.74rem;
@@ -1147,12 +1195,17 @@ button, select, input, textarea { font: inherit; color: inherit; }
   .step-chip { font-size: 0.72rem; padding: 1px 6px; }
 
   .op-bar { gap: 6px; flex-wrap: wrap; }
-  .op-btn { min-height: 52px; min-width: 56px; flex: 1 1 60px; font-size: 1.55rem; }
-  .op-btn.nosol-btn { flex: 1 1 100%; min-height: 38px; }
-  .expr-input { height: 38px; font-size: 0.85rem; }
-  .expr-submit { min-height: 38px; padding: 0 10px; font-size: 0.8rem; }
-  .felt-btn { min-height: 36px; padding: 0 8px; font-size: 0.75rem; flex: 1 1 0; }
-  .mobile-only-btn { display: inline-flex; align-items: center; justify-content: center; }
+  .op-btn { min-height: 50px; min-width: 54px; flex: 1 1 58px; font-size: 1.5rem; }
+  .op-btn.nosol-btn { flex: 1 1 100%; min-height: 44px; }
+  .expr-form { display: none; }
+  .expr-form.is-open { display: flex; }
+  .expr-input { height: 44px; font-size: 0.86rem; }
+  .expr-submit { min-height: 44px; padding: 0 12px; font-size: 0.82rem; }
+  .table-bottom-bar { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; width: 100%; }
+  .felt-btn { min-height: 44px; padding: 0 3px; font-size: 0.7rem; display: inline-flex; align-items: center; justify-content: center; }
+  .quick-pill { min-height: 36px; padding: 0 10px; font-size: 0.74rem; }
+  .daily-skip-btn { min-height: 32px; padding: 0 10px; }
+  .mini-btn { min-height: 44px; padding: 0 12px; font-size: 0.78rem; }
 
   .pane-side { overflow-y: auto; padding: 2px; }
   .side-toolbar { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 0.85fr) minmax(0, 0.9fr); }
@@ -1173,7 +1226,7 @@ button, select, input, textarea { font: inherit; color: inherit; }
       <div class="brand-row">
         <h1 id="appTitle" class="app-title" data-text="appTitle">24 Point Card Game</h1>
         <span id="modeBadge" class="mode-badge">Deal #1001</span>
-        <span id="version" class="version-tag" dir="ltr">v001 by TaiOne</span>
+        <span id="version" class="version-tag" dir="ltr">v002 by TaiOne</span>
       </div>
       <div class="top-controls">
         <select id="levelSelect" class="ctrl-select level-select" aria-label="Difficulty / AI Level"></select>
@@ -1203,10 +1256,18 @@ button, select, input, textarea { font: inherit; color: inherit; }
             </div>
           </div>
 
+          <!-- Quick Mode Switch Pills (Random | Daily | Puzzles) -->
+          <div class="quick-mode-bar" role="group" aria-label="Quick mode switch">
+            <button id="quickRandomBtn" type="button" class="quick-pill active" data-text="quickRandom">Random</button>
+            <button id="dailyBtn" type="button" class="quick-pill" data-text="dailyBtn">Daily</button>
+            <button id="puzzleBtn" type="button" class="quick-pill" aria-haspopup="dialog" data-text="puzzles">Puzzles</button>
+          </div>
+
           <!-- Daily 10-Round Progress Strip -->
           <div id="dailyStrip" class="daily-strip" hidden>
             <div id="dailyDots" class="daily-dots" dir="ltr"></div>
             <span id="dailyProgressText" class="daily-progress-text">1/10</span>
+            <button id="dailySkipBtn" type="button" class="daily-skip-btn" data-text="skipDeal">Skip →</button>
           </div>
 
           <!-- Optional Hall-of-Fame Puzzle Banner -->
@@ -1250,12 +1311,14 @@ button, select, input, textarea { font: inherit; color: inherit; }
             <button id="exprSubmitBtn" type="submit" class="expr-submit" data-text="checkExpr">Check</button>
           </form>
 
-          <!-- Compact Table Quick Action Dock -->
+          <!-- Compact Mobile Table Quick Action Dock (hidden on desktop >= 960px) -->
           <div class="table-bottom-bar">
             <button id="tableUndoBtn" type="button" class="felt-btn" data-text="undo">↶ Undo</button>
+            <button id="tableRedoBtn" type="button" class="felt-btn" data-text="forward">↷ Forward</button>
             <button id="tableEvalBtn" type="button" class="felt-btn" data-text="evalBtn">◎ Eval</button>
             <button id="tableNewBtn" type="button" class="felt-btn" data-text="newRound">↺ New</button>
-            <button id="tableModeBtn" type="button" class="felt-btn mobile-only-btn" data-text="modeMenu">☰ Mode</button>
+            <button id="exprToggleBtn" type="button" class="felt-btn" aria-expanded="false" aria-controls="exprForm" title="Formula" data-text="exprToggle">Formula</button>
+            <button id="tableModeBtn" type="button" class="felt-btn" data-text="modeMenu">☰ Mode</button>
           </div>
 
           <!-- Compact Mobile Live Eval Line -->
@@ -1319,10 +1382,8 @@ button, select, input, textarea { font: inherit; color: inherit; }
           <div class="card-head">
             <h2 data-text="moveRecord">Steps</h2>
             <div class="head-actions">
-              <button id="dailyBtn" type="button" class="mini-btn" data-text="dailyBtn">Daily</button>
               <button id="replayDealBtn" type="button" class="mini-btn" data-text="replayDeal">Replay</button>
               <button id="ioBtn" type="button" class="mini-btn" aria-haspopup="dialog" data-text="recordIO">Save / Load</button>
-              <button id="puzzleBtn" type="button" class="mini-btn" aria-haspopup="dialog" data-text="puzzles">Puzzles</button>
             </div>
           </div>
           <ol id="moveLog" class="move-log" aria-live="off"></ol>
@@ -1487,21 +1548,6 @@ button, select, input, textarea { font: inherit; color: inherit; }
       <button id="close" type="button" class="icon-btn dialog-close" data-close="helpDialog" aria-label="Close">×</button>
     </div>
     <div class="dialog-scroll help-body">
-      <section class="help-pref">
-        <h3 data-text="appearance">Appearance</h3>
-        <div class="rules-grid">
-          <label class="field-check"><span data-text="feltTheme">Table felt</span>
-            <select id="helpFeltSelect" class="ctrl-select">
-              <option value="pine" data-text="feltPine">Pine Green</option>
-              <option value="linen" data-text="feltLinen">Warm Linen</option>
-              <option value="navy" data-text="feltNavy">Deep Navy</option>
-              <option value="dark" data-text="feltDark">Low-Glare Dark</option>
-            </select>
-          </label>
-          <label class="switch-row"><input id="helpFourColor" type="checkbox"><span data-text="fourColor">4-Color suits (colorblind-friendly)</span></label>
-        </div>
-      </section>
-
       <div class="help-sections">
         <p data-text="helpPlay"></p>
         <p data-text="helpKeys"></p>
@@ -1537,7 +1583,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre></details>
         <a id="moreAppsLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Explore other apps by TaiOne ↗</a>
-        <a id="feedbackLink" class="feedback-link" href="https://peterkuo.github.io/webApps/feedback/?app=twenty-four&amp;v=v001&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedbackLink">Report issue / idea / wish</a>
+        <a id="feedbackLink" class="feedback-link" href="https://peterkuo.github.io/webApps/feedback/?app=twenty-four&amp;v=v002&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedbackLink">Report issue / idea / wish</a>
       </footer>
     </div>
   </dialog>
@@ -1557,7 +1603,7 @@ SOFTWARE.</pre></details>
   <!-- Non-shifting Top-Layer Manual Popover Toast -->
   <div id="appToast" class="app-toast" popover="manual" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -1707,6 +1753,20 @@ const messages = {
     "toastExprNotTarget": "That equals {val}, not {target}.",
     "toastModeHint": "Settings applied.",
     "toastDailyStart": "Daily 10-deal challenge started!",
+    "toastDailySkipped": "Skipped to the next daily deal.",
+    "toastPickFirstCard": "Pick a card first.",
+    "toastLevelNextRound": "Switched to {lv} for the next deal.",
+    "toastResetConfirm": "Tap Reset again to clear all statistics.",
+    "confirmReset": "Confirm?",
+    "quickRandom": "Random",
+    "skipDeal": "Skip →",
+    "exprToggle": "Formula",
+    "levelDiffPrefix": "Diff {lv}",
+    "levelAiPrefix": "AI {lv}",
+    "copyChallenge": "Copy Challenge",
+    "shareChallengeDeal": "I solved 24 Point Card Game Deal #{n} ({diff}) in {sec}s! Can you beat my time?",
+    "shareChallengeDaily": "I solved Daily #{cur}/10 ({diff}) in {sec}s on 24 Point Card Game! Race me:",
+    "shareChallengePuzzle": "I cracked “{title}” in {sec}s on 24 Point Card Game! Try it:",
     "toastRecordCopied": "Record copied!",
     "fatalTitle": "Unexpected error",
     "resetAndReload": "Reset & Reload",
@@ -1885,6 +1945,20 @@ const messages = {
     "toastExprNotTarget": "此算式結果為 {val}，不等於 {target}。",
     "toastModeHint": "設定已套用。",
     "toastDailyStart": "已開啟每日 10 題連闖！",
+    "toastDailySkipped": "已跳過本題，前往下一題。",
+    "toastPickFirstCard": "請先點選第 1 張牌。",
+    "toastLevelNextRound": "已切換至 {lv}，將於下一局套用。",
+    "toastResetConfirm": "再點一次確認清空戰績。",
+    "confirmReset": "確認歸零？",
+    "quickRandom": "隨機",
+    "skipDeal": "跳過 →",
+    "exprToggle": "算式",
+    "levelDiffPrefix": "難度 {lv}",
+    "levelAiPrefix": "AI {lv}",
+    "copyChallenge": "複製戰書連結",
+    "shareChallengeDeal": "我在《二十四點》花了 {sec} 秒解出編號 #{n}（{diff}），敢來挑戰同一手牌嗎？",
+    "shareChallengeDaily": "我在《二十四點》花了 {sec} 秒解出今日第 {cur}/10 題（{diff}），來同題競速！",
+    "shareChallengePuzzle": "我在《二十四點》花了 {sec} 秒破解「{title}」！你也來試試：",
     "toastRecordCopied": "紀錄已複製！",
     "fatalTitle": "發生未預期錯誤",
     "resetAndReload": "重設設定並重載",
@@ -2063,6 +2137,20 @@ const messages = {
     "toastExprNotTarget": "此算式结果为 {val}，不等于 {target}。",
     "toastModeHint": "设置已应用。",
     "toastDailyStart": "已开启每日 10 题连闯！",
+    "toastDailySkipped": "已跳过本题，前往下一题。",
+    "toastPickFirstCard": "请先点选第 1 张牌。",
+    "toastLevelNextRound": "已切换至 {lv}，将于下一局应用。",
+    "toastResetConfirm": "再点一次确认清空战绩。",
+    "confirmReset": "确认归零？",
+    "quickRandom": "随机",
+    "skipDeal": "跳过 →",
+    "exprToggle": "算式",
+    "levelDiffPrefix": "难度 {lv}",
+    "levelAiPrefix": "AI {lv}",
+    "copyChallenge": "复制战书链接",
+    "shareChallengeDeal": "我在《二十四点》花了 {sec} 秒解出编号 #{n}（{diff}），敢来挑战同一手牌吗？",
+    "shareChallengeDaily": "我在《二十四点》花了 {sec} 秒解出今日第 {cur}/10 题（{diff}），来同题竞速！",
+    "shareChallengePuzzle": "我在《二十四点》花了 {sec} 秒破解「{title}」！你也来试试：",
     "toastRecordCopied": "记录已复制！",
     "fatalTitle": "发生未预期错误",
     "resetAndReload": "重置设置并重载",
@@ -3554,8 +3642,10 @@ if (typeof module !== 'undefined' && module.exports) {
     const baseSeed = ((Number(seed) >>> 0) % 99999999) || 1001;
     const wantLv = targetLevel >= 1 && targetLevel <= 6 ? targetLevel : 0;
 
-    // Fast path for exact default target 24 & fraction/master pools
-    if (!r.allowUnsolvable && r.target === 24 && (wantLv === 5 || wantLv === 6)) {
+    // Hybrid high-difficulty pool for Lv.5/6 on target 24:
+    // ~40% classic exact-fraction masterpieces + ~60% rare 1–2 solution deals from the full deck
+    // so repeated Lv.5/6 rounds never loop over just 6–10 deals.
+    if (!r.allowUnsolvable && r.target === 24 && (wantLv === 5 || wantLv === 6) && (baseSeed % 5 < 2)) {
       const pool = (r.range === '13' && wantLv === 6) ? MASTER_POOL_13 : (r.range !== 'jqk1' ? FRACTION_POOL_10 : null);
       if (pool) {
         const candidates = [];
@@ -3566,7 +3656,8 @@ if (typeof module !== 'undefined' && module.exports) {
           }
         }
         if (candidates.length > 0) {
-          const chosen = candidates[baseSeed % candidates.length];
+          const idx = Math.floor(baseSeed / 5) % candidates.length;
+          const chosen = candidates[idx];
           return {
             dealSeed: baseSeed,
             cards: valuesToCards(chosen.vals, baseSeed),
@@ -3589,7 +3680,12 @@ if (typeof module !== 'undefined' && module.exports) {
           return { dealSeed: baseSeed, cards, values, solver: sol };
         }
       } else if (sol.solvable) {
-        if (!wantLv || sol.difficulty === wantLv) {
+        const matchHard = (wantLv === 5 || wantLv === 6) && (
+          sol.difficulty === wantLv ||
+          (wantLv === 5 && sol.solutionCount <= 2 && sol.difficulty >= 4) ||
+          (wantLv === 6 && sol.solutionCount === 1 && sol.difficulty >= 4)
+        );
+        if (!wantLv || sol.difficulty === wantLv || matchHard) {
           return { dealSeed: baseSeed, cards, values, solver: sol };
         }
         if (!bestFallback || Math.abs(sol.difficulty - wantLv) < Math.abs(bestFallback.solver.difficulty - wantLv)) {
@@ -4336,6 +4432,10 @@ if (typeof module !== 'undefined' && module.exports) {
   let evalHintStage = 0; // 0 = summary only, 1 = step 1 hint, 2 = all solutions
   let evalCache = null;
   let roundRecorded = false;
+  let isReplayRound = false;
+  let exprPanelOpen = false;
+  let resetConfirmArmed = false;
+  let resetConfirmTimer = null;
   let timerHandle = null;
   let roundStartPerf = 0;
   let aiPlan = null;
@@ -4400,9 +4500,24 @@ if (typeof module !== 'undefined' && module.exports) {
   function applyTheme() {
     document.documentElement.dataset.felt = prefs.felt;
     if ($('feltSelect')) $('feltSelect').value = prefs.felt;
-    if ($('helpFeltSelect')) $('helpFeltSelect').value = prefs.felt;
     if ($('fourColorToggle')) $('fourColorToggle').checked = prefs.fourColor;
-    if ($('helpFourColor')) $('helpFourColor').checked = prefs.fourColor;
+  }
+
+  function populateLevelSelect() {
+    const lvSel = $('levelSelect');
+    if (!lvSel) return;
+    const isVsAi = prefs.playMode === 'vsai';
+    const prefixKey = isVsAi ? 'levelAiPrefix' : 'levelDiffPrefix';
+    lvSel.setAttribute('aria-label', t(isVsAi ? 'playVsAi' : 'diffLabel'));
+    lvSel.title = t(isVsAi ? 'playVsAi' : 'diffLabel');
+    lvSel.replaceChildren();
+    for (let i = 1; i <= 6; i++) {
+      const opt = document.createElement('option');
+      opt.value = String(i);
+      opt.textContent = t(prefixKey, { lv: t('aiLevel', { n: i }) });
+      lvSel.append(opt);
+    }
+    lvSel.value = String(prefs.level);
   }
 
   function applyTranslations() {
@@ -4451,18 +4566,8 @@ if (typeof module !== 'undefined' && module.exports) {
       langSel.value = prefs.lang;
     }
 
-    // Populate difficulty / AI level selector
-    const lvSel = $('levelSelect');
-    if (lvSel) {
-      lvSel.replaceChildren();
-      for (let i = 1; i <= 6; i++) {
-        const opt = document.createElement('option');
-        opt.value = String(i);
-        opt.textContent = t('aiLevel', { n: i });
-        lvSel.append(opt);
-      }
-      lvSel.value = String(prefs.level);
-    }
+    // Populate difficulty / AI level selector with explicit mode semantics
+    populateLevelSelect();
 
     // Ensure Help update note respects installed mode dynamically via dataset
     const updateNote = $('updateStatus')?.previousElementSibling;
@@ -4502,6 +4607,10 @@ if (typeof module !== 'undefined' && module.exports) {
     if (toastTimer) {
       clearTimeout(toastTimer);
       toastTimer = null;
+    }
+    if (resetConfirmTimer) {
+      clearTimeout(resetConfirmTimer);
+      resetConfirmTimer = null;
     }
   }
 
@@ -4563,17 +4672,20 @@ if (typeof module !== 'undefined' && module.exports) {
       dealSeed: state.dealSeed,
       dailyKey: state.dailyKey,
       dailyIndex: state.dailyIndex,
+      dailyResults: Array.isArray(state.dailyResults) ? state.dailyResults : [],
       puzzleId: state.puzzleId,
       rules: state.rules,
       playMode: state.playMode,
-      aiLevel: state.aiLevel
+      aiLevel: state.aiLevel,
+      isReplay: isReplayRound
     });
   }
 
-  function beginNewState(nextState, resetEval) {
+  function beginNewState(nextState, resetEval, opts) {
     state = nextState;
     selectedUid = null;
     selectedOp = null;
+    isReplayRound = Boolean(opts && opts.isReplay);
     roundRecorded = state.status !== 'playing';
     if (resetEval !== false) {
       evalHintStage = 0;
@@ -4587,6 +4699,7 @@ if (typeof module !== 'undefined' && module.exports) {
     if ($('exprInput')) $('exprInput').value = '';
     if (state.status === 'playing') startTimer();
     else stopTimer();
+    populateLevelSelect();
     persistState();
     renderAll();
   }
@@ -4655,6 +4768,27 @@ if (typeof module !== 'undefined' && module.exports) {
     beginNewState(next, true);
   }
 
+  function skipDailyDeal() {
+    if (!state || !state.dailyKey || state.status !== 'playing') return;
+    const results = state.dailyResults.slice();
+    results[state.dailyIndex] = {
+      solved: false,
+      skipped: true,
+      ms: Math.max(0, Math.round(state.elapsedMs || 0))
+    };
+    state.dailyResults = results;
+    persistState();
+    if (state.dailyIndex >= 9) {
+      state.status = 'won';
+      state.finalExpr = '';
+      stopTimer();
+      renderAll();
+      return;
+    }
+    toast(t('toastDailySkipped'));
+    advanceDaily();
+  }
+
   function loadPuzzle(puzzleId) {
     const next = Core.createPuzzleState(puzzleId, 'solo', prefs.level);
     if (!next) return false;
@@ -4675,7 +4809,7 @@ if (typeof module !== 'undefined' && module.exports) {
       playMode: state.playMode,
       aiLevel: state.aiLevel
     });
-    beginNewState(next, true);
+    beginNewState(next, true, { isReplay: true });
   }
 
   function savePrefs() {
@@ -4686,7 +4820,7 @@ if (typeof module !== 'undefined' && module.exports) {
     safeSet(STATS_KEY, stats);
   }
 
-  // Practice puzzles (state.puzzleId) must NEVER overwrite cumulative general stats
+  // Practice puzzles (state.puzzleId) and replayed deals (isReplayRound) must NEVER inflate cumulative general stats
   function recordRoundOutcome(outcome) {
     if (roundRecorded) return;
     roundRecorded = true;
@@ -4695,15 +4829,19 @@ if (typeof module !== 'undefined' && module.exports) {
     const wasDailyDone = Boolean(state.dailyKey && state.dailyResults.every(Boolean));
     if (state.dailyKey) {
       const results = state.dailyResults.slice();
-      results[state.dailyIndex] = {
-        solved: outcome === 'won' || outcome === 'claimed_unsolvable_ok',
-        skipped: outcome !== 'won' && outcome !== 'claimed_unsolvable_ok',
-        ms
-      };
-      state.dailyResults = results;
+      const prev = results[state.dailyIndex];
+      if (!prev || !prev.solved) {
+        results[state.dailyIndex] = {
+          solved: outcome === 'won' || outcome === 'claimed_unsolvable_ok',
+          skipped: outcome !== 'won' && outcome !== 'claimed_unsolvable_ok',
+          ms
+        };
+        state.dailyResults = results;
+      }
+      persistState();
     }
 
-    if (state.puzzleId) return;
+    if (state.puzzleId || isReplayRound) return;
 
     stats.attempted++;
     const lv = Math.max(1, Math.min(6, state.solverDifficulty || 1));
@@ -4796,7 +4934,8 @@ if (typeof module !== 'undefined' && module.exports) {
     if (!state || (state.status !== 'playing' && state.status !== 'wrong_final')) return;
     if (state.slots.length < 2) return;
     if (selectedUid === null) {
-      selectedUid = state.slots[0].uid;
+      toast(t('toastPickFirstCard'));
+      return;
     }
     selectedOp = selectedOp === op ? null : op;
     renderTable();
@@ -4873,9 +5012,18 @@ if (typeof module !== 'undefined' && module.exports) {
     for (const id of ['undoBtn', 'tableUndoBtn']) {
       if ($(id)) $(id).disabled = !canUndo;
     }
-    if ($('redoBtn')) $('redoBtn').disabled = !canFwd;
+    for (const id of ['redoBtn', 'tableRedoBtn']) {
+      if ($(id)) $(id).disabled = !canFwd;
+    }
     if ($('evalToggleBtn')) {
       $('evalToggleBtn').setAttribute('aria-pressed', String(evalEnabled));
+    }
+    if ($('exprToggleBtn')) {
+      $('exprToggleBtn').classList.toggle('active', exprPanelOpen);
+      $('exprToggleBtn').setAttribute('aria-expanded', String(exprPanelOpen));
+    }
+    if ($('exprForm')) {
+      $('exprForm').classList.toggle('is-open', exprPanelOpen);
     }
     const playing = Boolean(state && (state.status === 'playing' || state.status === 'wrong_final'));
     for (const id of ['opAdd', 'opSub', 'opMul', 'opDiv']) {
@@ -4896,6 +5044,11 @@ if (typeof module !== 'undefined' && module.exports) {
     else if (state.dailyKey) badge.textContent = t('modeDaily', { cur: state.dailyIndex + 1 });
     else if (state.playMode === 'vsai') badge.textContent = t('modeVsAi', { n: state.aiLevel });
     else badge.textContent = t('modeDeal', { n: state.dealSeed });
+
+    // Sync active state of quick mode pills
+    if ($('quickRandomBtn')) $('quickRandomBtn').classList.toggle('active', !state.dailyKey && !state.puzzleId);
+    if ($('dailyBtn')) $('dailyBtn').classList.toggle('active', Boolean(state.dailyKey));
+    if ($('puzzleBtn')) $('puzzleBtn').classList.toggle('active', Boolean(state.puzzleId));
 
     const r = state.rules;
     const rangeTag = r.range === '13' ? t('tagRange13') : r.range === 'jqk1' ? t('tagRange1') : t('tagRange10');
@@ -4929,6 +5082,7 @@ if (typeof module !== 'undefined' && module.exports) {
       }
     }
     if ($('dailyProgressText')) $('dailyProgressText').textContent = (state.dailyIndex + 1) + '/10';
+    if ($('dailySkipBtn')) $('dailySkipBtn').hidden = state.status !== 'playing';
   }
 
   function renderPuzzleBanner() {
@@ -5079,8 +5233,10 @@ if (typeof module !== 'undefined' && module.exports) {
         headline.textContent = t('wonTitle');
         sub.textContent = t('wonSub', { target: state.rules.target, sec, diff: t('aiLevel', { n: state.solverDifficulty || 1 }) });
       }
-      exprEl.textContent = state.finalExpr + ' = ' + state.rules.target;
-      exprEl.hidden = false;
+      if (state.finalExpr) {
+        exprEl.textContent = state.finalExpr + ' = ' + state.rules.target;
+        exprEl.hidden = false;
+      }
       nextBtn.textContent = t('nextRound');
     } else if (state.status === 'wrong_final') {
       headline.textContent = t('wrongFinalTitle', { val: Core.fStr(state.slots[0]?.val), target: state.rules.target });
@@ -5100,8 +5256,10 @@ if (typeof module !== 'undefined' && module.exports) {
     } else if (state.status === 'claimed_unsolvable_wrong') {
       headline.textContent = t('noSolWrongTitle');
       sub.textContent = t('noSolWrongSub', { n: evalCache?.solutionCount || 1 });
-      exprEl.textContent = state.finalExpr + ' = ' + state.rules.target;
-      exprEl.hidden = false;
+      if (state.finalExpr) {
+        exprEl.textContent = state.finalExpr + ' = ' + state.rules.target;
+        exprEl.hidden = false;
+      }
       nextBtn.textContent = t('nextRound');
     }
   }
@@ -5314,10 +5472,28 @@ if (typeof module !== 'undefined' && module.exports) {
     $('modeDialog').showModal();
   }
 
+  function buildShareChallengeText() {
+    if (!state || state.status !== 'won') return '';
+    const sec = ((state.elapsedMs || 0) / 1000).toFixed(1);
+    const diff = t('aiLevel', { n: state.solverDifficulty || 1 });
+    if (state.puzzleId) {
+      const pz = Core.CLASSIC_PUZZLES.find(p => p.id === state.puzzleId);
+      return t('shareChallengePuzzle', { title: pz ? t(pz.nameKey) : state.puzzleId, sec });
+    }
+    if (state.dailyKey) {
+      return t('shareChallengeDaily', { cur: state.dailyIndex + 1, diff, sec });
+    }
+    return t('shareChallengeDeal', { n: state.dealSeed, diff, sec });
+  }
+
   function openShareDialog() {
     const shareUrl = buildShareUrl();
+    const challenge = buildShareChallengeText();
     $('shareUrlInput').value = shareUrl;
-    $('shareDesc').textContent = t('shareDesc');
+    $('shareDesc').textContent = challenge || t('shareDesc');
+    if ($('shareCopyLinkBtn')) {
+      $('shareCopyLinkBtn').textContent = challenge ? t('copyChallenge') : t('copyLink');
+    }
     const qrBox = $('shareQrBox');
     qrBox.replaceChildren();
     try {
@@ -5426,11 +5602,13 @@ if (typeof module !== 'undefined' && module.exports) {
       const lv = Math.max(1, Math.min(6, Number(e.target.value) || 3));
       prefs.level = lv;
       savePrefs();
-      if (state.puzzleId) {
-        startDeal(state.dealSeed, prefs.rules, lv);
-      } else {
-        startRandomDeal();
+      const lvText = t(prefs.playMode === 'vsai' ? 'levelAiPrefix' : 'levelDiffPrefix', { lv: t('aiLevel', { n: lv }) });
+      // Never wipe an active Daily Challenge or an in-progress deal with moves already made
+      if (state && (state.dailyKey || state.puzzleId || (state.status === 'playing' && state.steps.length > 0))) {
+        toast(t('toastLevelNextRound', { lv: lvText }));
+        return;
       }
+      startRandomDeal();
     });
 
     $('shareBtn')?.addEventListener('click', openShareDialog);
@@ -5443,6 +5621,19 @@ if (typeof module !== 'undefined' && module.exports) {
     $('tableUndoBtn')?.addEventListener('click', handleUndo);
     $('resultUndoBtn')?.addEventListener('click', handleUndo);
     $('redoBtn')?.addEventListener('click', handleForward);
+    $('tableRedoBtn')?.addEventListener('click', handleForward);
+
+    $('exprToggleBtn')?.addEventListener('click', () => {
+      exprPanelOpen = !exprPanelOpen;
+      renderActionButtons();
+      if (exprPanelOpen && $('exprInput')) $('exprInput').focus();
+    });
+
+    $('quickRandomBtn')?.addEventListener('click', () => {
+      if (state && !state.dailyKey && !state.puzzleId) return;
+      startRandomDeal();
+    });
+    $('dailySkipBtn')?.addEventListener('click', skipDailyDeal);
 
     const toggleEval = () => {
       evalEnabled = !evalEnabled;
@@ -5511,6 +5702,21 @@ if (typeof module !== 'undefined' && module.exports) {
     $('exprForm')?.addEventListener('submit', handleExprSubmit);
 
     $('resetStatsBtn')?.addEventListener('click', () => {
+      const btn = $('resetStatsBtn');
+      if (!resetConfirmArmed) {
+        resetConfirmArmed = true;
+        if (btn) btn.textContent = t('confirmReset');
+        toast(t('toastResetConfirm'));
+        clearTimeout(resetConfirmTimer);
+        resetConfirmTimer = setTimeout(() => {
+          resetConfirmArmed = false;
+          if (btn) btn.textContent = t('resetStats');
+        }, 3500);
+        return;
+      }
+      resetConfirmArmed = false;
+      clearTimeout(resetConfirmTimer);
+      if (btn) btn.textContent = t('resetStats');
       stats = defaultStats();
       saveStats();
       renderStats();
@@ -5571,19 +5777,6 @@ if (typeof module !== 'undefined' && module.exports) {
       $('modeDialog').close();
     });
 
-    // Live appearance toggles inside Help dialog
-    $('helpFeltSelect')?.addEventListener('change', e => {
-      prefs.felt = e.target.value;
-      savePrefs();
-      applyTheme();
-    });
-    $('helpFourColor')?.addEventListener('change', e => {
-      prefs.fourColor = e.target.checked;
-      savePrefs();
-      applyTheme();
-      renderTable();
-    });
-
     // IO dialog actions
     $('ioCopyBtn')?.addEventListener('click', () => copyText($('ioTextarea').value, t('toastRecordCopied')));
     $('ioDownloadBtn')?.addEventListener('click', () => {
@@ -5607,11 +5800,18 @@ if (typeof module !== 'undefined' && module.exports) {
     });
 
     // Share dialog actions
-    $('shareCopyLinkBtn')?.addEventListener('click', () => copyText($('shareUrlInput').value, t('toastCopied')));
+    $('shareCopyLinkBtn')?.addEventListener('click', () => {
+      const url = $('shareUrlInput').value;
+      const challenge = buildShareChallengeText();
+      copyText(challenge ? challenge + '\n' + url : url, t('toastCopied'));
+    });
     $('shareCopyRecordBtn')?.addEventListener('click', () => copyText(Core.exportRecord(state), t('toastRecordCopied')));
     $('shareNativeBtn')?.addEventListener('click', () => {
       if (typeof navigator.share === 'function') {
-        navigator.share({ title: t('appTitle'), url: $('shareUrlInput').value }).catch(() => {});
+        const challenge = buildShareChallengeText();
+        const payload = { title: t('appTitle'), url: $('shareUrlInput').value };
+        if (challenge) payload.text = challenge;
+        navigator.share(payload).catch(() => {});
       }
     });
 
@@ -5707,6 +5907,50 @@ if (typeof module !== 'undefined' && module.exports) {
     getStats: () => Object.assign({}, stats, { byLevel: Object.assign({}, stats.byLevel) })
   };
 
+  function restoreSavedState() {
+    const saved = safeGet(STATE_KEY);
+    if (!saved || typeof saved !== 'object') return false;
+    const r = Core.normalizeRules(saved.rules || prefs.rules);
+    if (saved.puzzleId && Core.CLASSIC_PUZZLES.some(p => p.id === saved.puzzleId)) {
+      return loadPuzzle(saved.puzzleId);
+    }
+    if (saved.dailyKey && Core.isValidDailyKey(saved.dailyKey)) {
+      const idx = Number.isInteger(saved.dailyIndex) && saved.dailyIndex >= 0 && saved.dailyIndex < 10 ? saved.dailyIndex : 0;
+      const results = Array.isArray(saved.dailyResults) && saved.dailyResults.length === 10
+        ? saved.dailyResults.map(item => (item && typeof item === 'object'
+          ? { solved: Boolean(item.solved), skipped: Boolean(item.skipped), ms: Math.max(0, Number(item.ms) || 0) }
+          : null))
+        : new Array(10).fill(null);
+      prefs.rules = r;
+      prefs.playMode = 'solo';
+      dailyDeals = Core.dailySequence(saved.dailyKey, r);
+      const dealt = dailyDeals[idx];
+      if (!dealt) return false;
+      const next = Core.createGameState({
+        dealSeed: dealt.dealSeed,
+        dailyKey: saved.dailyKey,
+        dailyIndex: idx,
+        dailyResults: results,
+        cards: dealt.cards,
+        rules: r,
+        playMode: 'solo',
+        aiLevel: prefs.level
+      });
+      beginNewState(next, true, { isReplay: Boolean(saved.isReplay) });
+      return true;
+    }
+    const seed = parseInt(saved.dealSeed, 10);
+    if (Number.isInteger(seed) && seed > 0) {
+      const lv = Number.isInteger(saved.aiLevel) && saved.aiLevel >= 1 && saved.aiLevel <= 6 ? saved.aiLevel : prefs.level;
+      prefs.rules = r;
+      prefs.playMode = saved.playMode === 'vsai' ? 'vsai' : 'solo';
+      prefs.level = lv;
+      startDeal(seed, r, lv);
+      return true;
+    }
+    return false;
+  }
+
   function boot() {
     applyTheme();
     applyTranslations();
@@ -5722,7 +5966,7 @@ if (typeof module !== 'undefined' && module.exports) {
       prefs.rules = r;
       savePrefs();
       startDeal(route.dealSeed, r, prefs.level);
-    } else {
+    } else if (!restoreSavedState()) {
       startDeal(1001, prefs.rules, prefs.level);
     }
   }

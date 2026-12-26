@@ -34,7 +34,7 @@
       <div class="brand-row">
         <h1 id="appTitle" class="app-title" data-text="appTitle">24 Point Card Game</h1>
         <span id="modeBadge" class="mode-badge">Deal #1001</span>
-        <span id="version" class="version-tag" dir="ltr">v001 by TaiOne</span>
+        <span id="version" class="version-tag" dir="ltr">v002 by TaiOne</span>
       </div>
       <div class="top-controls">
         <select id="levelSelect" class="ctrl-select level-select" aria-label="Difficulty / AI Level"></select>
@@ -64,10 +64,18 @@
             </div>
           </div>
 
+          <!-- Quick Mode Switch Pills (Random | Daily | Puzzles) -->
+          <div class="quick-mode-bar" role="group" aria-label="Quick mode switch">
+            <button id="quickRandomBtn" type="button" class="quick-pill active" data-text="quickRandom">Random</button>
+            <button id="dailyBtn" type="button" class="quick-pill" data-text="dailyBtn">Daily</button>
+            <button id="puzzleBtn" type="button" class="quick-pill" aria-haspopup="dialog" data-text="puzzles">Puzzles</button>
+          </div>
+
           <!-- Daily 10-Round Progress Strip -->
           <div id="dailyStrip" class="daily-strip" hidden>
             <div id="dailyDots" class="daily-dots" dir="ltr"></div>
             <span id="dailyProgressText" class="daily-progress-text">1/10</span>
+            <button id="dailySkipBtn" type="button" class="daily-skip-btn" data-text="skipDeal">Skip →</button>
           </div>
 
           <!-- Optional Hall-of-Fame Puzzle Banner -->
@@ -111,12 +119,14 @@
             <button id="exprSubmitBtn" type="submit" class="expr-submit" data-text="checkExpr">Check</button>
           </form>
 
-          <!-- Compact Table Quick Action Dock -->
+          <!-- Compact Mobile Table Quick Action Dock (hidden on desktop >= 960px) -->
           <div class="table-bottom-bar">
             <button id="tableUndoBtn" type="button" class="felt-btn" data-text="undo">↶ Undo</button>
+            <button id="tableRedoBtn" type="button" class="felt-btn" data-text="forward">↷ Forward</button>
             <button id="tableEvalBtn" type="button" class="felt-btn" data-text="evalBtn">◎ Eval</button>
             <button id="tableNewBtn" type="button" class="felt-btn" data-text="newRound">↺ New</button>
-            <button id="tableModeBtn" type="button" class="felt-btn mobile-only-btn" data-text="modeMenu">☰ Mode</button>
+            <button id="exprToggleBtn" type="button" class="felt-btn" aria-expanded="false" aria-controls="exprForm" title="Formula" data-text="exprToggle">Formula</button>
+            <button id="tableModeBtn" type="button" class="felt-btn" data-text="modeMenu">☰ Mode</button>
           </div>
 
           <!-- Compact Mobile Live Eval Line -->
@@ -180,10 +190,8 @@
           <div class="card-head">
             <h2 data-text="moveRecord">Steps</h2>
             <div class="head-actions">
-              <button id="dailyBtn" type="button" class="mini-btn" data-text="dailyBtn">Daily</button>
               <button id="replayDealBtn" type="button" class="mini-btn" data-text="replayDeal">Replay</button>
               <button id="ioBtn" type="button" class="mini-btn" aria-haspopup="dialog" data-text="recordIO">Save / Load</button>
-              <button id="puzzleBtn" type="button" class="mini-btn" aria-haspopup="dialog" data-text="puzzles">Puzzles</button>
             </div>
           </div>
           <ol id="moveLog" class="move-log" aria-live="off"></ol>
@@ -348,21 +356,6 @@
       <button id="close" type="button" class="icon-btn dialog-close" data-close="helpDialog" aria-label="Close">×</button>
     </div>
     <div class="dialog-scroll help-body">
-      <section class="help-pref">
-        <h3 data-text="appearance">Appearance</h3>
-        <div class="rules-grid">
-          <label class="field-check"><span data-text="feltTheme">Table felt</span>
-            <select id="helpFeltSelect" class="ctrl-select">
-              <option value="pine" data-text="feltPine">Pine Green</option>
-              <option value="linen" data-text="feltLinen">Warm Linen</option>
-              <option value="navy" data-text="feltNavy">Deep Navy</option>
-              <option value="dark" data-text="feltDark">Low-Glare Dark</option>
-            </select>
-          </label>
-          <label class="switch-row"><input id="helpFourColor" type="checkbox"><span data-text="fourColor">4-Color suits (colorblind-friendly)</span></label>
-        </div>
-      </section>
-
       <div class="help-sections">
         <p data-text="helpPlay"></p>
         <p data-text="helpKeys"></p>
@@ -400,7 +393,7 @@
         <p data-text="author"></p>
         <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
         <a id="moreAppsLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Explore other apps by TaiOne ↗</a>
-        <a id="feedbackLink" class="feedback-link" href="https://peterkuo.github.io/webApps/feedback/?app=twenty-four&amp;v=v001&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedbackLink">Report issue / idea / wish</a>
+        <a id="feedbackLink" class="feedback-link" href="https://peterkuo.github.io/webApps/feedback/?app=twenty-four&amp;v=v002&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedbackLink">Report issue / idea / wish</a>
       </footer>
     </div>
   </dialog>

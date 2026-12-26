@@ -214,17 +214,46 @@ button, select, input, textarea { font: inherit; color: inherit; }
 .target-pill { border-color: rgba(242, 201, 95, 0.55); }
 .target-pill strong { color: var(--gold); font-size: 0.9rem; }
 
+/* Quick Mode Switch Pills */
+.quick-mode-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.quick-pill {
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--felt-border);
+  background: var(--felt-chip);
+  color: var(--felt-muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+}
+.quick-pill:hover { color: var(--felt-ink); border-color: rgba(242, 201, 95, 0.55); }
+.quick-pill.active {
+  background: rgba(251, 249, 244, 0.94);
+  color: var(--accent);
+  border-color: var(--gold);
+}
+
 /* Daily 10-round strip */
 .daily-strip {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
   padding: 4px 10px;
   border-radius: 999px;
   background: var(--felt-chip);
   border: 1px solid var(--felt-border);
   flex-shrink: 0;
+  flex-wrap: wrap;
 }
 .daily-dots { display: flex; gap: 4px; align-items: center; }
 .daily-dot {
@@ -243,6 +272,19 @@ button, select, input, textarea { font: inherit; color: inherit; }
 .daily-dot.solved { background: #52c47d; border-color: #52c47d; color: #112a1b; }
 .daily-dot.skipped { background: #c77b30; border-color: #c77b30; color: #fff; }
 .daily-progress-text { font-size: 0.74rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--felt-muted); }
+.daily-skip-btn {
+  min-height: 26px;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 1px solid var(--felt-border);
+  background: rgba(251, 249, 244, 0.14);
+  color: var(--felt-ink);
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.daily-skip-btn:hover { background: rgba(251, 249, 244, 0.26); }
 
 /* Hall-of-Fame Puzzle Banner */
 .puzzle-banner {
@@ -287,7 +329,7 @@ button, select, input, textarea { font: inherit; color: inherit; }
 .ai-progress-fill {
   height: 100%;
   width: 0%;
-  background: linear-gradient(90deg, #69e096 0%, #f2c95f 75%, #e26a5a 100%);
+  background: linear-gradient(90deg, #9db89c 0%, #dfc06d 72%, #c97b5d 100%);
   border-radius: 999px;
   transition: width 0.2s linear;
 }
@@ -343,9 +385,9 @@ button, select, input, textarea { font: inherit; color: inherit; }
   filter: drop-shadow(0 6px 16px rgba(105, 224, 150, 0.6));
 }
 .math-card-btn.hint-glow {
-  outline: 3.5px solid #7fe8ff;
+  outline: 3.5px solid #e5c167;
   outline-offset: -1px;
-  filter: drop-shadow(0 0 14px rgba(127, 232, 255, 0.85));
+  filter: drop-shadow(0 0 12px rgba(229, 193, 103, 0.72));
 }
 .math-card-btn.div-blocked {
   opacity: 0.42;
@@ -539,30 +581,36 @@ button, select, input, textarea { font: inherit; color: inherit; }
 }
 .expr-submit:hover { opacity: 0.92; }
 
-/* Bottom Felt Quick Controls */
+/* Bottom Felt Quick Controls — Mobile only (hidden on desktop >= 960px to avoid duplicate toolbar) */
 .table-bottom-bar {
-  display: flex;
+  display: none;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 5px;
   flex-shrink: 0;
   flex-wrap: nowrap;
 }
 .felt-btn {
-  min-height: 38px;
-  padding: 0 12px;
+  min-height: 44px;
+  padding: 0 6px;
   border-radius: 10px;
   border: 1px solid var(--felt-border);
   background: rgba(251, 249, 244, 0.92);
   color: #2c2a26;
-  font-size: 0.8rem;
+  font-size: 0.72rem;
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   min-width: 0;
 }
+.felt-btn.active {
+  background: var(--gold);
+  color: #241f12;
+  border-color: #fff3c9;
+}
 .felt-btn:disabled { opacity: 0.42; cursor: not-allowed; }
-.mobile-only-btn { display: none; }
 
 .mobile-eval-bar {
   font-size: 0.74rem;
@@ -1133,12 +1181,17 @@ button, select, input, textarea { font: inherit; color: inherit; }
   .step-chip { font-size: 0.72rem; padding: 1px 6px; }
 
   .op-bar { gap: 6px; flex-wrap: wrap; }
-  .op-btn { min-height: 52px; min-width: 56px; flex: 1 1 60px; font-size: 1.55rem; }
-  .op-btn.nosol-btn { flex: 1 1 100%; min-height: 38px; }
-  .expr-input { height: 38px; font-size: 0.85rem; }
-  .expr-submit { min-height: 38px; padding: 0 10px; font-size: 0.8rem; }
-  .felt-btn { min-height: 36px; padding: 0 8px; font-size: 0.75rem; flex: 1 1 0; }
-  .mobile-only-btn { display: inline-flex; align-items: center; justify-content: center; }
+  .op-btn { min-height: 50px; min-width: 54px; flex: 1 1 58px; font-size: 1.5rem; }
+  .op-btn.nosol-btn { flex: 1 1 100%; min-height: 44px; }
+  .expr-form { display: none; }
+  .expr-form.is-open { display: flex; }
+  .expr-input { height: 44px; font-size: 0.86rem; }
+  .expr-submit { min-height: 44px; padding: 0 12px; font-size: 0.82rem; }
+  .table-bottom-bar { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; width: 100%; }
+  .felt-btn { min-height: 44px; padding: 0 3px; font-size: 0.7rem; display: inline-flex; align-items: center; justify-content: center; }
+  .quick-pill { min-height: 36px; padding: 0 10px; font-size: 0.74rem; }
+  .daily-skip-btn { min-height: 32px; padding: 0 10px; }
+  .mini-btn { min-height: 44px; padding: 0 12px; font-size: 0.78rem; }
 
   .pane-side { overflow-y: auto; padding: 2px; }
   .side-toolbar { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 0.85fr) minmax(0, 0.9fr); }
