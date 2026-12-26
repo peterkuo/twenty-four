@@ -123,3 +123,11 @@ node tools/catalog.mjs --refresh
   2. **首屏 80/20 大掃除（Top 2）**：桌機端（`≥ 960px`）隱藏 `.table-bottom-bar` 消除重複工具列；行動端（`≤ 959px`）預設收折 `#exprForm` 並以 `#exprToggleBtn` 切換、補上 `#tableRedoBtn`（`↷ 前進`）且行動按鈕全面對齊 `≥ 44px` 熱區（R100）；牌桌頂部新增首屏膠囊列（`隨機 ｜ 每日 ｜ 傳奇名題`）並活化 `#dailySkipBtn` 每日跳過鍵；收斂 `.hint-glow` 與 AI 進度條至無印低彩度色票，移除 `? Help` 內重複的外觀設定。
   3. **擴充 Lv.5/6 題庫、分享戰書與操作修正（Top 3）**：`twenty-four-core.js` 的 `generateDeal()` 改採 40% 經典分數池＋60% 稀缺 1–2 解高難題混抽，打破 6–10 題循環；`handleOpClick()` 未選牌時改以 Top-Layer Toast 提示不偷選第 1 張牌；過關分享（`openShareDialog`）自動帶入不劇透算式的耗時／題號戰書文案；同步補齊 `locales.js` 18 語系鍵值。
 - **驗證結果**：`node tools/offline.mjs` 重建通過；`verify.mjs`（16/16）、`test-properties`（45 OK）、`test-record-share`（OK）、`test-differential`（2954 100%）、`test-mutation`（12/12 KILLED）、`calibrate-levels`（OK）、`state-test`（1000 games, 0 errors）、`stability-lint`（0/0）、`test-e2e-edge`（desktop/mobile 0px overflow, errors=0）、`stability-smoke`（5/5）全數通過。
+
+## POKER-GAME-SPEC 版面與互動規範對齊（2026-12-27，沿用 `v002`）
+- **對齊項目**：
+  1. **桌機 `>= 960px` 左側 100% 全滿屏大牌桌**：採 `tripeaks-solitaire` 黃金範本（CSS Grid ＋ `.workspace { display: contents }`，零重複 DOM id），將 `.topbar` 收進右側欄（`308px–344px`）最上方，左側牌桌從頂到底 100% 滿屏；桌機牌面依可用寬高自適應放大（`1280×800` 下 `cardW=192px`，`op-btn` / `expr-form` 同步放寬），`de` / `ar` 雙視窗皆 `0px` 溢出。
+  2. **多人方位標示**：本作為單人益智紙牌（無座位方位），依規範略過。
+  3. **指標隔離與座標 Hit-Test**：無重疊疊牌／空槽；仍為 `.inter-card` 補 `pointer-events: none`，並於 `tools/test-e2e-edge.mjs` 納入桌機與手機 `document.elementFromPoint` 上／下半部命中驗證。
+  4. **消除偽按鈕與結算彈窗 `×` 關閉鍵**：將評估面板右上角 `#evalStatusTag` 由 `<span>` 改為真正可點擊切換的 `<button>`（同步 `aria-pressed`、文字、樣式與手機 `>= 44px` 觸控高度）；`#roundResult` 新增 `#resultCloseBtn`（`×`）並以 `resultDismissed` 維持關閉狀態（切換評估不彈回；`Escape` 亦可關閉；動作／跳步自動重設）。
+- **驗證結果**：`node tools/offline.mjs` 重建成功；`verify.mjs`（16/16）、`stability-lint`（0 error / 0 warn）、`test-e2e-edge.mjs`（桌機 `1280×800` `0px` 溢出、`tableTop=true`、`fullH=true`、`sidebar=344px`、`cardW=192px`；手機 `390×844` `0px` 溢出、`opH=50px`、`evalPillH=44px`、`hit-test=OK`、`resultClose+evalToggleBtn=OK`、`errors=0`）全數通過。

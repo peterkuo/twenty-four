@@ -180,6 +180,46 @@ button, select, input, textarea { font: inherit; color: inherit; }
   overflow: hidden;
 }
 
+/* Desktop >= 960px: Left 100% full-height felt table, topbar tucked cleanly at top of right sidebar */
+@media (min-width: 960px) {
+  .app-shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(308px, 344px);
+    grid-template-rows: auto minmax(0, 1fr);
+    column-gap: 8px;
+    padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) 8px 8px;
+  }
+  .workspace { display: contents; }
+  .pane-table { grid-column: 1; grid-row: 1 / 3; min-height: 0; }
+  .topbar {
+    grid-column: 2;
+    grid-row: 1;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    padding: 4px 2px 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .brand-row {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+  .top-controls {
+    width: 100%;
+    justify-content: space-between;
+    gap: 5px;
+    min-width: 0;
+  }
+  .level-select { flex: 0 1 auto; min-width: 68px; max-width: 112px; }
+  .lang-select { flex: 1 1 0; min-width: 84px; }
+  .icon-btn { flex-shrink: 0; }
+  .pane-side {
+    grid-column: 2;
+    grid-row: 2;
+    padding-top: 8px;
+  }
+}
+
 .pane-table { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 .table-felt {
   position: relative;
@@ -442,6 +482,7 @@ button, select, input, textarea { font: inherit; color: inherit; }
   padding: 6px;
   gap: 4px;
   text-align: center;
+  pointer-events: none;
 }
 .inter-card.is-fraction {
   background: #fff9e6;
@@ -819,13 +860,24 @@ button, select, input, textarea { font: inherit; color: inherit; }
 
 /* Evaluation Panel */
 .status-pill {
-  font-size: 0.7rem;
-  padding: 1px 7px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  min-height: 28px;
+  padding: 2px 10px;
   border-radius: 999px;
+  border: 1px solid var(--line);
   background: var(--surface-2);
   color: var(--muted);
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
 }
-.status-pill.on { background: #d8ebe0; color: #1f4d35; }
+.status-pill:hover { border-color: var(--accent); color: var(--ink); }
+.status-pill.on { background: #d8ebe0; color: #1f4d35; border-color: #93c4a7; }
+.status-pill.on:hover { background: #cbe3d5; }
 .eval-body { font-size: 0.82rem; display: flex; flex-direction: column; gap: 8px; }
 .eval-empty { margin: 0; color: var(--muted); }
 .eval-summary {
@@ -896,6 +948,7 @@ button, select, input, textarea { font: inherit; color: inherit; }
   z-index: 20;
 }
 .result-card {
+  position: relative;
   width: min(440px, 100%);
   background: var(--surface);
   color: var(--ink);
@@ -907,7 +960,17 @@ button, select, input, textarea { font: inherit; color: inherit; }
   gap: 10px;
   text-align: center;
 }
-.result-title { margin: 0; font-size: 1.25rem; }
+.result-close-btn {
+  position: absolute;
+  top: 8px;
+  inset-inline-end: 8px;
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  min-height: 34px;
+  font-size: 1.05rem;
+}
+.result-title { margin: 0; font-size: 1.25rem; padding-inline: 30px; }
 .result-expr {
   margin: 0;
   padding: 6px 10px;
@@ -1139,6 +1202,22 @@ button, select, input, textarea { font: inherit; color: inherit; }
   pointer-events: none;
 }
 
+/* Desktop >= 960px enlarged card arena & controls (placed after base rules for cascade precedence) */
+@media (min-width: 960px) {
+  .card-arena {
+    max-width: 860px;
+    gap: clamp(12px, 1.8vw, 22px);
+  }
+  .math-card-btn {
+    width: clamp(112px, min(15vw, 26vh), 192px);
+    flex: 0 1 192px;
+  }
+  .inter-val { font-size: clamp(1.5rem, 3.4vw, 2.35rem); }
+  .op-bar { gap: 12px; }
+  .op-btn { min-height: 60px; flex: 0 1 100px; }
+  .expr-form { max-width: 560px; }
+}
+
 /* Mobile Layout (<= 959px): Full-viewport 2x2 Cards + 3 Lightweight Bottom Tabs */
 @media (max-width: 959px) {
   .topbar {
@@ -1206,6 +1285,9 @@ button, select, input, textarea { font: inherit; color: inherit; }
   .quick-pill { min-height: 36px; padding: 0 10px; font-size: 0.74rem; }
   .daily-skip-btn { min-height: 32px; padding: 0 10px; }
   .mini-btn { min-height: 44px; padding: 0 12px; font-size: 0.78rem; }
+  .status-pill { min-height: 44px; padding: 0 14px; }
+  .result-close-btn { top: 4px; inset-inline-end: 4px; width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
+  .result-title { padding-inline: 40px; }
 
   .pane-side { overflow-y: auto; padding: 2px; }
   .side-toolbar { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 0.85fr) minmax(0, 0.9fr); }
@@ -1327,6 +1409,7 @@ button, select, input, textarea { font: inherit; color: inherit; }
           <!-- Round Result Overlay -->
           <div id="roundResult" class="round-result" hidden>
             <div class="result-card">
+              <button id="resultCloseBtn" type="button" class="icon-btn result-close-btn" aria-label="Close" title="Close">×</button>
               <h2 id="resultHeadline" class="result-title">Solved!</h2>
               <p id="resultExpr" class="result-expr" dir="ltr" hidden></p>
               <p id="resultSub" class="result-sub"></p>
@@ -1393,7 +1476,7 @@ button, select, input, textarea { font: inherit; color: inherit; }
         <section class="side-card panel-eval" aria-label="Evaluation">
           <div class="card-head">
             <h2 data-text="evalTitle">◎ Evaluation</h2>
-            <span id="evalStatusTag" class="status-pill" data-text="evalOff">Off</span>
+            <button id="evalStatusTag" type="button" class="status-pill status-toggle-btn" aria-pressed="false" data-text="evalOff">Off</button>
           </div>
           <div id="evalBody" class="eval-body">
             <p class="eval-empty" data-text="evalPrompt">Enable “◎ Eval” to inspect distinct solution count, fraction-trap status, first-step hint, and full solutions.</p>
@@ -4432,6 +4515,7 @@ if (typeof module !== 'undefined' && module.exports) {
   let evalHintStage = 0; // 0 = summary only, 1 = step 1 hint, 2 = all solutions
   let evalCache = null;
   let roundRecorded = false;
+  let resultDismissed = false;
   let isReplayRound = false;
   let exprPanelOpen = false;
   let resetConfirmArmed = false;
@@ -4545,6 +4629,13 @@ if (typeof module !== 'undefined' && module.exports) {
       $('help').setAttribute('aria-label', t('help'));
       $('help').title = t('help');
     }
+    if ($('resultCloseBtn')) {
+      $('resultCloseBtn').setAttribute('aria-label', t('close'));
+      $('resultCloseBtn').title = t('close');
+    }
+    for (const btn of document.querySelectorAll('.dialog-close')) {
+      btn.setAttribute('aria-label', t('close'));
+    }
     if ($('exprInput')) {
       $('exprInput').placeholder = '8 / (3 - 8 / 3)';
     }
@@ -4654,6 +4745,7 @@ if (typeof module !== 'undefined' && module.exports) {
         if (allowFinish && state.status === 'playing') {
           state.status = 'ai_won';
           state.finalExpr = aiPlan.revealExpr;
+          resultDismissed = false;
           stopTimer();
           recordRoundOutcome('ai_won');
           renderAll();
@@ -4687,6 +4779,7 @@ if (typeof module !== 'undefined' && module.exports) {
     selectedOp = null;
     isReplayRound = Boolean(opts && opts.isReplay);
     roundRecorded = state.status !== 'playing';
+    resultDismissed = false;
     if (resetEval !== false) {
       evalHintStage = 0;
     }
@@ -4781,6 +4874,7 @@ if (typeof module !== 'undefined' && module.exports) {
     if (state.dailyIndex >= 9) {
       state.status = 'won';
       state.finalExpr = '';
+      resultDismissed = false;
       stopTimer();
       renderAll();
       return;
@@ -4921,6 +5015,7 @@ if (typeof module !== 'undefined' && module.exports) {
     state = res.state;
     selectedUid = null;
     selectedOp = null;
+    resultDismissed = false;
     if (state.status === 'won') {
       stopTimer();
       recordRoundOutcome('won');
@@ -4949,6 +5044,7 @@ if (typeof module !== 'undefined' && module.exports) {
     state = res.state;
     selectedUid = null;
     selectedOp = null;
+    resultDismissed = false;
     syncTimerToStatus();
     renderAll();
   }
@@ -4961,6 +5057,7 @@ if (typeof module !== 'undefined' && module.exports) {
     state = res.state;
     selectedUid = null;
     selectedOp = null;
+    resultDismissed = false;
     syncTimerToStatus();
     renderAll();
   }
@@ -4973,6 +5070,7 @@ if (typeof module !== 'undefined' && module.exports) {
     state = res.state;
     selectedUid = null;
     selectedOp = null;
+    resultDismissed = false;
     stopTimer();
     recordRoundOutcome(state.status);
     renderAll();
@@ -5000,6 +5098,7 @@ if (typeof module !== 'undefined' && module.exports) {
     state = res.state;
     selectedUid = null;
     selectedOp = null;
+    resultDismissed = false;
     stopTimer();
     recordRoundOutcome('won');
     renderAll();
@@ -5206,8 +5305,8 @@ if (typeof module !== 'undefined' && module.exports) {
     const overlay = $('roundResult');
     if (overlay) {
       const done = ['won', 'wrong_final', 'ai_won', 'claimed_unsolvable_ok', 'claimed_unsolvable_wrong'].includes(state.status);
-      overlay.hidden = !done;
-      if (done) renderResultOverlay();
+      overlay.hidden = !done || resultDismissed;
+      if (done && !resultDismissed) renderResultOverlay();
     }
   }
 
@@ -5304,6 +5403,7 @@ if (typeof module !== 'undefined' && module.exports) {
         state = res.state;
         selectedUid = null;
         selectedOp = null;
+        resultDismissed = false;
         syncTimerToStatus();
         renderAll();
       }
@@ -5330,6 +5430,7 @@ if (typeof module !== 'undefined' && module.exports) {
           state = res.state;
           selectedUid = null;
           selectedOp = null;
+          resultDismissed = false;
           syncTimerToStatus();
           renderAll();
         }
@@ -5345,6 +5446,9 @@ if (typeof module !== 'undefined' && module.exports) {
     if (tag) {
       tag.textContent = evalEnabled ? t('evalOn') : t('evalOff');
       tag.classList.toggle('on', evalEnabled);
+      tag.setAttribute('aria-pressed', String(evalEnabled));
+      tag.setAttribute('aria-label', t('evalBtn') + ' · ' + (evalEnabled ? t('evalOn') : t('evalOff')));
+      tag.title = t('evalBtn');
     }
     if (!body) return;
     body.replaceChildren();
@@ -5645,6 +5749,12 @@ if (typeof module !== 'undefined' && module.exports) {
       }
     };
     $('evalToggleBtn')?.addEventListener('click', toggleEval);
+    $('evalStatusTag')?.addEventListener('click', toggleEval);
+    $('resultCloseBtn')?.addEventListener('click', () => {
+      resultDismissed = true;
+      const ov = $('roundResult');
+      if (ov) ov.hidden = true;
+    });
     $('tableEvalBtn')?.addEventListener('click', () => {
       if (!evalEnabled) evalEnabled = true;
       renderEval();
@@ -5838,6 +5948,12 @@ if (typeof module !== 'undefined' && module.exports) {
         return;
       }
       if (k === 'Escape') {
+        const ov = $('roundResult');
+        if (ov && !ov.hidden) {
+          resultDismissed = true;
+          ov.hidden = true;
+          return;
+        }
         selectedUid = null;
         selectedOp = null;
         renderTable();

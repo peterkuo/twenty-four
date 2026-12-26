@@ -118,6 +118,7 @@
   let evalHintStage = 0; // 0 = summary only, 1 = step 1 hint, 2 = all solutions
   let evalCache = null;
   let roundRecorded = false;
+  let resultDismissed = false;
   let isReplayRound = false;
   let exprPanelOpen = false;
   let resetConfirmArmed = false;
@@ -231,6 +232,13 @@
       $('help').setAttribute('aria-label', t('help'));
       $('help').title = t('help');
     }
+    if ($('resultCloseBtn')) {
+      $('resultCloseBtn').setAttribute('aria-label', t('close'));
+      $('resultCloseBtn').title = t('close');
+    }
+    for (const btn of document.querySelectorAll('.dialog-close')) {
+      btn.setAttribute('aria-label', t('close'));
+    }
     if ($('exprInput')) {
       $('exprInput').placeholder = '8 / (3 - 8 / 3)';
     }
@@ -340,6 +348,7 @@
         if (allowFinish && state.status === 'playing') {
           state.status = 'ai_won';
           state.finalExpr = aiPlan.revealExpr;
+          resultDismissed = false;
           stopTimer();
           recordRoundOutcome('ai_won');
           renderAll();
@@ -373,6 +382,7 @@
     selectedOp = null;
     isReplayRound = Boolean(opts && opts.isReplay);
     roundRecorded = state.status !== 'playing';
+    resultDismissed = false;
     if (resetEval !== false) {
       evalHintStage = 0;
     }
@@ -467,6 +477,7 @@
     if (state.dailyIndex >= 9) {
       state.status = 'won';
       state.finalExpr = '';
+      resultDismissed = false;
       stopTimer();
       renderAll();
       return;
@@ -607,6 +618,7 @@
     state = res.state;
     selectedUid = null;
     selectedOp = null;
+    resultDismissed = false;
     if (state.status === 'won') {
       stopTimer();
       recordRoundOutcome('won');
@@ -635,6 +647,7 @@
     state = res.state;
     selectedUid = null;
     selectedOp = null;
+    resultDismissed = false;
     syncTimerToStatus();
     renderAll();
   }
@@ -647,6 +660,7 @@
     state = res.state;
     selectedUid = null;
     selectedOp = null;
+    resultDismissed = false;
     syncTimerToStatus();
     renderAll();
   }
@@ -659,6 +673,7 @@
     state = res.state;
     selectedUid = null;
     selectedOp = null;
+    resultDismissed = false;
     stopTimer();
     recordRoundOutcome(state.status);
     renderAll();
@@ -686,6 +701,7 @@
     state = res.state;
     selectedUid = null;
     selectedOp = null;
+    resultDismissed = false;
     stopTimer();
     recordRoundOutcome('won');
     renderAll();
@@ -892,8 +908,8 @@
     const overlay = $('roundResult');
     if (overlay) {
       const done = ['won', 'wrong_final', 'ai_won', 'claimed_unsolvable_ok', 'claimed_unsolvable_wrong'].includes(state.status);
-      overlay.hidden = !done;
-      if (done) renderResultOverlay();
+      overlay.hidden = !done || resultDismissed;
+      if (done && !resultDismissed) renderResultOverlay();
     }
   }
 
@@ -990,6 +1006,7 @@
         state = res.state;
         selectedUid = null;
         selectedOp = null;
+        resultDismissed = false;
         syncTimerToStatus();
         renderAll();
       }
@@ -1016,6 +1033,7 @@
           state = res.state;
           selectedUid = null;
           selectedOp = null;
+          resultDismissed = false;
           syncTimerToStatus();
           renderAll();
         }
@@ -1031,6 +1049,9 @@
     if (tag) {
       tag.textContent = evalEnabled ? t('evalOn') : t('evalOff');
       tag.classList.toggle('on', evalEnabled);
+      tag.setAttribute('aria-pressed', String(evalEnabled));
+      tag.setAttribute('aria-label', t('evalBtn') + ' · ' + (evalEnabled ? t('evalOn') : t('evalOff')));
+      tag.title = t('evalBtn');
     }
     if (!body) return;
     body.replaceChildren();
@@ -1331,6 +1352,12 @@
       }
     };
     $('evalToggleBtn')?.addEventListener('click', toggleEval);
+    $('evalStatusTag')?.addEventListener('click', toggleEval);
+    $('resultCloseBtn')?.addEventListener('click', () => {
+      resultDismissed = true;
+      const ov = $('roundResult');
+      if (ov) ov.hidden = true;
+    });
     $('tableEvalBtn')?.addEventListener('click', () => {
       if (!evalEnabled) evalEnabled = true;
       renderEval();
@@ -1524,6 +1551,12 @@
         return;
       }
       if (k === 'Escape') {
+        const ov = $('roundResult');
+        if (ov && !ov.hidden) {
+          resultDismissed = true;
+          ov.hidden = true;
+          return;
+        }
         selectedUid = null;
         selectedOp = null;
         renderTable();
