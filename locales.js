@@ -118,6 +118,14 @@ const messages = {
     "dealJumpLabel": "Jump to deal #",
     "dealJumpBtn": "Go",
     "appearance": "Appearance",
+    "shellTheme": "Background & panel eye-care tint",
+    "shellWarm": "Warm Cream",
+    "shellParchment": "Soft Parchment",
+    "shellMoss": "Forest Mist",
+    "shellStone": "Stone Gray",
+    "shellPineDark": "Pine Ink",
+    "shellWalnut": "Walnut Dark",
+    "shellCustom": "Custom color",
     "feltTheme": "Table felt",
     "feltPine": "Pine Green",
     "feltLinen": "Warm Linen",
@@ -310,6 +318,14 @@ const messages = {
     "dealJumpLabel": "跳至指定題號",
     "dealJumpBtn": "前往",
     "appearance": "外觀與偏好",
+    "shellTheme": "背景與功能區護眼配色",
+    "shellWarm": "暖米白",
+    "shellParchment": "柔暖羊皮紙",
+    "shellMoss": "森霧淺綠",
+    "shellStone": "霧石淺灰",
+    "shellPineDark": "松林深墨",
+    "shellWalnut": "胡桃暗木",
+    "shellCustom": "自訂色票",
     "feltTheme": "牌桌絨布",
     "feltPine": "深松綠絨布",
     "feltLinen": "暖麻米",
@@ -502,6 +518,14 @@ const messages = {
     "dealJumpLabel": "跳至指定题号",
     "dealJumpBtn": "前往",
     "appearance": "外观与偏好",
+    "shellTheme": "背景与功能区护眼配色",
+    "shellWarm": "暖米白",
+    "shellParchment": "柔暖羊皮纸",
+    "shellMoss": "森雾浅绿",
+    "shellStone": "雾石浅灰",
+    "shellPineDark": "松林深墨",
+    "shellWalnut": "胡桃暗木",
+    "shellCustom": "自定义色板",
     "feltTheme": "牌桌绒布",
     "feltPine": "深松绿绒布",
     "feltLinen": "暖麻米",
@@ -582,6 +606,7 @@ const messages = {
 // Remaining 15 full global locales merged cleanly over en structure with complete localized UI strings
 const extraLocales = {
   "ja": {
+    "shellTheme": "背景・パネルの目に優しい配色", "shellWarm": "ウォームクリーム", "shellParchment": "ソフトパーチメント", "shellMoss": "フォレストミスト", "shellStone": "ストーングレー", "shellPineDark": "パインインク", "shellWalnut": "ウォールナット暗木", "shellCustom": "カスタム色",
     "name": "日本語", "appTitle": "24ゲーム（トランプ計算）", "language": "言語", "auto": "自動検出", "help": "ヘルプ", "close": "閉じる",
     "pastTitle": "バージョン履歴", "pastCurrent": "現在のバージョン", "openPast": "開く", "savePast": "ダウンロード", "pastAll": "すべて表示",
     "checkUpdate": "更新を確認してインストール", "browserUpdates": "ブラウザで開いたときに自動で更新を確認します。",
@@ -598,6 +623,7 @@ const extraLocales = {
     "applyStart": "適用して開始", "cancel": "キャンセル", "copy": "コピー", "copyLink": "リンクをコピー", "copyRecord": "記録をコピー"
   },
   "ko": {
+    "shellTheme": "배경 및 패널 눈 보호 색상", "shellWarm": "웜 크림", "shellParchment": "소프트 양피지", "shellMoss": "포레스트 미스트", "shellStone": "스톤 그레이", "shellPineDark": "파인 잉크", "shellWalnut": "월넛 다크", "shellCustom": "사용자 지정 색상",
     "name": "한국어", "appTitle": "24점 카드 게임", "language": "언어", "auto": "자동 감지", "help": "도움말", "close": "닫기",
     "pastTitle": "버전 기록", "pastCurrent": "현재 버전", "openPast": "열기", "savePast": "다운로드", "pastAll": "모두 보기",
     "checkUpdate": "업데이트 확인 및 설치", "browserUpdates": "브라우저에서 열 때마다 자동으로 업데이트를 확인합니다.",
@@ -614,6 +640,7 @@ const extraLocales = {
     "applyStart": "적용 및 시작", "cancel": "취소", "copy": "복사", "copyLink": "링크 복사", "copyRecord": "기록 복사"
   },
   "es": {
+    "shellTheme": "Tono suave para fondo y paneles", "shellWarm": "Crema cálido", "shellParchment": "Pergamino suave", "shellMoss": "Niebla bosque", "shellStone": "Gris piedra", "shellPineDark": "Tinta pino", "shellWalnut": "Nogal oscuro", "shellCustom": "Color personalizado",
     "name": "Español", "appTitle": "Juego del 24", "language": "Idioma", "auto": "Automático", "help": "Ayuda", "close": "Cerrar",
     "pastTitle": "Historial de versiones", "pastCurrent": "Versión actual", "openPast": "Abrir", "savePast": "Descargar", "pastAll": "Ver todas",
     "checkUpdate": "Buscar e instalar actualizaciones", "browserUpdates": "El navegador busca actualizaciones al abrir esta página.",
@@ -630,6 +657,7 @@ const extraLocales = {
     "applyStart": "Aplicar y jugar", "cancel": "Cancelar", "copy": "Copiar", "copyLink": "Copiar enlace", "copyRecord": "Copiar registro"
   },
   "pt": {
+    "shellTheme": "Tom confortável de fundo e painéis", "shellWarm": "Creme quente", "shellParchment": "Pergaminho suave", "shellMoss": "Névoa floresta", "shellStone": "Cinza pedra", "shellPineDark": "Tinta pinho", "shellWalnut": "Nogueira escura", "shellCustom": "Cor personalizada",
     "name": "Português", "appTitle": "Jogo do 24", "language": "Idioma", "auto": "Automático", "help": "Ajuda", "close": "Fechar",
     "pastTitle": "Histórico de versões", "pastCurrent": "Versão atual", "openPast": "Abrir", "savePast": "Baixar", "pastAll": "Ver todas",
     "checkUpdate": "Verificar e instalar atualizações", "browserUpdates": "Seu navegador verifica atualizações ao abrir esta página.",
@@ -646,6 +674,7 @@ const extraLocales = {
     "applyStart": "Aplicar e jogar", "cancel": "Cancelar", "copy": "Copiar", "copyLink": "Copiar link", "copyRecord": "Copiar registro"
   },
   "fr": {
+    "shellTheme": "Teinte douce fond et panneaux", "shellWarm": "Crème chaude", "shellParchment": "Parchemin doux", "shellMoss": "Brume forêt", "shellStone": "Gris pierre", "shellPineDark": "Encre pin", "shellWalnut": "Noyer sombre", "shellCustom": "Couleur personnalisée",
     "name": "Français", "appTitle": "Jeu des 24 Points", "language": "Langue", "auto": "Automatique", "help": "Aide", "close": "Fermer",
     "pastTitle": "Historique des versions", "pastCurrent": "Version actuelle", "openPast": "Ouvrir", "savePast": "Télécharger", "pastAll": "Tout afficher",
     "checkUpdate": "Vérifier et installer", "browserUpdates": "Votre navigateur vérifie les mises à jour à l’ouverture.",
@@ -662,6 +691,7 @@ const extraLocales = {
     "applyStart": "Appliquer", "cancel": "Annuler", "copy": "Copier", "copyLink": "Copier le lien", "copyRecord": "Copier"
   },
   "de": {
+    "shellTheme": "Augenschonender Hintergrund & Panels", "shellWarm": "Warmcreme", "shellParchment": "Sanftes Pergament", "shellMoss": "Waldnebel", "shellStone": "Steingrau", "shellPineDark": "Kieferntinte", "shellWalnut": "Dunkelwalnuss", "shellCustom": "Eigene Farbe",
     "name": "Deutsch", "appTitle": "24-Punkte-Kartenspiel", "language": "Sprache", "auto": "Automatisch", "help": "Hilfe", "close": "Schließen",
     "pastTitle": "Versionsverlauf", "pastCurrent": "Aktuelle Version", "openPast": "Öffnen", "savePast": "Laden", "pastAll": "Alle zeigen",
     "checkUpdate": "Update prüfen & installieren", "browserUpdates": "Ihr Browser prüft beim Öffnen automatisch auf Updates.",
@@ -678,6 +708,7 @@ const extraLocales = {
     "applyStart": "Übernehmen", "cancel": "Abbrechen", "copy": "Kopieren", "copyLink": "Link kopieren", "copyRecord": "Kopieren"
   },
   "it": {
+    "shellTheme": "Tinta riposante sfondo e pannelli", "shellWarm": "Crema caldo", "shellParchment": "Pergamena morbida", "shellMoss": "Nebbia bosco", "shellStone": "Grigio pietra", "shellPineDark": "Inchiostro pino", "shellWalnut": "Noce scuro", "shellCustom": "Colore personalizzato",
     "name": "Italiano", "appTitle": "Gioco del 24", "language": "Lingua", "auto": "Automatico", "help": "Aiuto", "close": "Chiudi",
     "pastTitle": "Cronologia versioni", "pastCurrent": "Versione attuale", "openPast": "Apri", "savePast": "Scarica", "pastAll": "Mostra tutte",
     "checkUpdate": "Controlla e installa aggiornamenti", "browserUpdates": "Il browser controlla gli aggiornamenti all’apertura.",
@@ -694,6 +725,7 @@ const extraLocales = {
     "applyStart": "Applica", "cancel": "Annulla", "copy": "Copia", "copyLink": "Copia link", "copyRecord": "Copia"
   },
   "ru": {
+    "shellTheme": "Мягкая палитра фона и панелей", "shellWarm": "Тёплый крем", "shellParchment": "Мягкий пергамент", "shellMoss": "Лесной туман", "shellStone": "Каменно-серый", "shellPineDark": "Хвойная тьма", "shellWalnut": "Тёмный орех", "shellCustom": "Свой цвет",
     "name": "Русский", "appTitle": "Игра 24 очка", "language": "Язык", "auto": "Авто", "help": "Справка", "close": "Закрыть",
     "pastTitle": "История версий", "pastCurrent": "Текущая версия", "openPast": "Открыть", "savePast": "Скачать", "pastAll": "Показать все",
     "checkUpdate": "Проверить и установить", "browserUpdates": "Браузер проверяет обновления при открытии страницы.",
@@ -710,6 +742,7 @@ const extraLocales = {
     "applyStart": "Применить", "cancel": "Отмена", "copy": "Копировать", "copyLink": "Копировать ссылку", "copyRecord": "Копировать"
   },
   "tr": {
+    "shellTheme": "Göz dostu arka plan ve panel tonu", "shellWarm": "Sıcak Krem", "shellParchment": "Yumuşak Parşömen", "shellMoss": "Orman Sisi", "shellStone": "Taş Grisi", "shellPineDark": "Çam Mürekkebi", "shellWalnut": "Koyu Ceviz", "shellCustom": "Özel renk",
     "name": "Türkçe", "appTitle": "24 Puan Kart Oyunu", "language": "Dil", "auto": "Otomatik", "help": "Yardım", "close": "Kapat",
     "pastTitle": "Sürüm geçmişi", "pastCurrent": "Mevcut sürüm", "openPast": "Aç", "savePast": "İndir", "pastAll": "Tümünü göster",
     "checkUpdate": "Güncellemeyi denetle ve yükle", "browserUpdates": "Tarayıcı bu sayfayı açtığınızda güncellemeleri denetler.",
@@ -726,6 +759,7 @@ const extraLocales = {
     "applyStart": "Uygula", "cancel": "İptal", "copy": "Kopyala", "copyLink": "Bağlantıyı kopyala", "copyRecord": "Kopyala"
   },
   "ar": {
+    "shellTheme": "تدرج مريح للخلفية واللوحات", "shellWarm": "كريمي دافئ", "shellParchment": "رق ناعم", "shellMoss": "ضباب الغابة", "shellStone": "رمادي حجري", "shellPineDark": "حبر الصنوبر", "shellWalnut": "جوز داكن", "shellCustom": "لون مخصص",
     "name": "العربية", "appTitle": "لعبة 24 نقطة", "language": "اللغة", "auto": "تلقائي", "help": "مساعدة", "close": "إغلاق",
     "pastTitle": "سجل الإصدارات", "pastCurrent": "الإصدار الحالي", "openPast": "فتح", "savePast": "تنزيل", "pastAll": "عرض الكل",
     "checkUpdate": "التحقق من التحديث وتثبيته", "browserUpdates": "يتحقق المتصفح من التحديثات عند فتح الصفحة.",
@@ -742,6 +776,7 @@ const extraLocales = {
     "applyStart": "تطبيق", "cancel": "إلغاء", "copy": "نسخ", "copyLink": "نسخ الرابط", "copyRecord": "نسخ السجل"
   },
   "hi": {
+    "shellTheme": "आँखों के लिए आरामदेह पृष्ठभूमि रंग", "shellWarm": "वॉर्म क्रीम", "shellParchment": "सॉफ़्ट पार्चमेंट", "shellMoss": "फ़ॉरेस्ट मिस्ट", "shellStone": "स्टोन ग्रे", "shellPineDark": "पाइन इंक", "shellWalnut": "डार्क वॉलनट", "shellCustom": "कस्टम रंग",
     "name": "हिन्दी", "appTitle": "24 अंक कार्ड गेम", "language": "भाषा", "auto": "स्वतः", "help": "मदद", "close": "बंद करें",
     "pastTitle": "संस्करण इतिहास", "pastCurrent": "वर्तमान संस्करण", "openPast": "खोलें", "savePast": "डाउनलोड", "pastAll": "सभी देखें",
     "checkUpdate": "अपडेट जांचें और इंस्टॉल करें", "browserUpdates": "ब्राउज़र खोलने पर स्वचालित रूप से अपडेट जांचता है।",
@@ -758,6 +793,7 @@ const extraLocales = {
     "applyStart": "लागू करें", "cancel": "रद्द करें", "copy": "कॉपी", "copyLink": "लिंक कॉपी", "copyRecord": "कॉपी"
   },
   "bn": {
+    "shellTheme": "চোখ-আরামদায়ক পটভূমি ও প্যানেল রং", "shellWarm": "ওয়ার্ম ক্রিম", "shellParchment": "সফট পার্চমেন্ট", "shellMoss": "ফরেস্ট মিস্ট", "shellStone": "স্টোন গ্রে", "shellPineDark": "পাইন ইঙ্ক", "shellWalnut": "ডার্ক ওয়ালনাট", "shellCustom": "কাস্টম রং",
     "name": "বাংলা", "appTitle": "২৪ পয়েন্ট কার্ড গেম", "language": "ভাষা", "auto": "স্বয়ংক্রিয়", "help": "সাহায্য", "close": "বন্ধ",
     "pastTitle": "সংস্করণ ইতিহাস", "pastCurrent": "বর্তমান সংস্করণ", "openPast": "খুলুন", "savePast": "ডাউনলোড", "pastAll": "সব দেখুন",
     "checkUpdate": "আপডেট যাচাই ও ইনস্টল", "browserUpdates": "পৃষ্ঠা খুললে ব্রাউজার স্বয়ংক্রিয়ভাবে আপডেট যাচাই করে।",
@@ -774,6 +810,7 @@ const extraLocales = {
     "applyStart": "প্রয়োগ করুন", "cancel": "বাতিল", "copy": "কপি", "copyLink": "লিঙ্ক কপি", "copyRecord": "কপি"
   },
   "id": {
+    "shellTheme": "Warna latar & panel ramah mata", "shellWarm": "Krem Hangat", "shellParchment": "Perkamen Lembut", "shellMoss": "Kabut Hutan", "shellStone": "Abu Batu", "shellPineDark": "Tinta Pinus", "shellWalnut": "Kenari Gelap", "shellCustom": "Warna kustom",
     "name": "Bahasa Indonesia", "appTitle": "Permainan Kartu 24", "language": "Bahasa", "auto": "Otomatis", "help": "Bantuan", "close": "Tutup",
     "pastTitle": "Riwayat versi", "pastCurrent": "Versi saat ini", "openPast": "Buka", "savePast": "Unduh", "pastAll": "Tampilkan semua",
     "checkUpdate": "Periksa & pasang pembaruan", "browserUpdates": "Browser memeriksa pembaruan saat halaman dibuka.",
@@ -790,6 +827,7 @@ const extraLocales = {
     "applyStart": "Terapkan", "cancel": "Batal", "copy": "Salin", "copyLink": "Salin tautan", "copyRecord": "Salin"
   },
   "vi": {
+    "shellTheme": "Tông màu dịu mắt nền & bảng điều khiển", "shellWarm": "Kem ấm", "shellParchment": "Giấy da dịu", "shellMoss": "Sương rừng", "shellStone": "Xám đá", "shellPineDark": "Mực thông", "shellWalnut": "Óc chó tối", "shellCustom": "Màu tùy chỉnh",
     "name": "Tiếng Việt", "appTitle": "Trò Chơi 24 Điểm", "language": "Ngôn ngữ", "auto": "Tự động", "help": "Trợ giúp", "close": "Đóng",
     "pastTitle": "Lịch sử phiên bản", "pastCurrent": "Phiên bản hiện tại", "openPast": "Mở", "savePast": "Tải xuống", "pastAll": "Hiện tất cả",
     "checkUpdate": "Kiểm tra và cài đặt cập nhật", "browserUpdates": "Trình duyệt tự kiểm tra cập nhật khi mở trang.",
@@ -806,6 +844,7 @@ const extraLocales = {
     "applyStart": "Áp dụng", "cancel": "Hủy", "copy": "Sao chép", "copyLink": "Sao chép liên kết", "copyRecord": "Sao chép"
   },
   "th": {
+    "shellTheme": "โทนสีพื้นหลังและแผงถนอมสายตา", "shellWarm": "ครีมอุ่น", "shellParchment": "กระดาษไขนุ่ม", "shellMoss": "หมอกป่า", "shellStone": "เทาหิน", "shellPineDark": "หมึกสน", "shellWalnut": "วอลนัตเข้ม", "shellCustom": "สีกำหนดเอง",
     "name": "ไทย", "appTitle": "เกมไพ่ 24 แต้ม", "language": "ภาษา", "auto": "อัตโนมัติ", "help": "ช่วยเหลือ", "close": "ปิด",
     "pastTitle": "ประวัติเวอร์ชัน", "pastCurrent": "เวอร์ชันปัจจุบัน", "openPast": "เปิด", "savePast": "ดาวน์โหลด", "pastAll": "แสดงทั้งหมด",
     "checkUpdate": "ตรวจสอบและติดตั้งอัปเดต", "browserUpdates": "เบราว์เซอร์จะตรวจสอบอัปเดตเมื่อเปิดหน้านี้",

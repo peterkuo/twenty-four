@@ -14,17 +14,32 @@
   <style>
 /* 24 Point Card Game — Muji Minimalist Dual-Pane Desktop / 3-Tab Full-Viewport Mobile */
 :root {
+  color-scheme: light;
   --bg: #f4f1e8;
   --surface: #fbf9f4;
   --surface-2: #ede8dc;
   --ink: #2c2a26;
-  --muted: #666158;
+  --muted: #5c554b;
   --accent: #38574a;
   --accent-ink: #fbf9f4;
   --danger: #b83227;
   --warn: #b56c18;
   --gold: #f2c95f;
   --line: #d6cfc0;
+  --side-w: 344px;
+  --log-cur-bg: #e1ede6;
+  --eval-on-bg: #d8ebe0;
+  --eval-on-line: #93c4a7;
+  --eval-on-ink: #1f4d35;
+  --eval-frac-bg: #faecc8;
+  --eval-frac-ink: #7d4e07;
+  --eval-nosol-bg: #fcebe9;
+  --eval-nosol-ink: #8f2219;
+  --eval-hint-bg: #eaf4f7;
+  --eval-hint-line: #9cc8d8;
+  --eval-hint-ink: #164454;
+  --toast-bg: rgba(34, 32, 29, 0.94);
+  --toast-ink: #fbf9f4;
   --radius: 12px;
   --tap-min: 44px;
   --top-gap: 10px;
@@ -35,6 +50,48 @@
   --felt-chip: rgba(20, 36, 30, 0.56);
   --felt-border: rgba(246, 243, 235, 0.22);
   --slot-bg: rgba(15, 29, 23, 0.28);
+}
+
+/* R163 Poker green-felt calibrated eye-care shell themes */
+html[data-shell="parchment"] {
+  --bg: #ded8ca; --surface: #e7e1d4; --surface-2: #cfc7b6; --line: #b0a591;
+  --ink: #1a1814; --muted: #464036; --accent: #284a3b; --accent-ink: #f7f4ec;
+  --danger: #a8261c; --log-cur-bg: #cfdcd5;
+}
+html[data-shell="moss"] {
+  --bg: #d1ddd5; --surface: #dce6df; --surface-2: #bfcfc4; --line: #96ad9e;
+  --ink: #141f18; --muted: #364a3e; --accent: #214836; --accent-ink: #f4faf6;
+  --danger: #a8261c; --log-cur-bg: #c2d6c9;
+}
+html[data-shell="stone"] {
+  --bg: #d7dcd9; --surface: #e2e6e4; --surface-2: #c5ccc8; --line: #9ca6a0;
+  --ink: #161c19; --muted: #3f4944; --accent: #254a3c; --accent-ink: #f5f9f7;
+  --danger: #a8261c; --log-cur-bg: #cdd8d3;
+}
+html[data-theme-tone="dark"] {
+  color-scheme: dark;
+  --accent-ink: #102019;
+  --log-cur-bg: #244538;
+  --eval-on-bg: #244938;
+  --eval-on-line: #64ad87;
+  --eval-on-ink: #d7f2e3;
+  --eval-frac-bg: #4b3d1c;
+  --eval-frac-ink: #ffe5a3;
+  --eval-nosol-bg: #4e2320;
+  --eval-nosol-ink: #ffb3aa;
+  --eval-hint-bg: #1c3a46;
+  --eval-hint-line: #5b9ab0;
+  --eval-hint-ink: #ccecf5;
+  --toast-bg: #edf4f0;
+  --toast-ink: #17211d;
+}
+html[data-shell="pineDark"] {
+  --bg: #17211d; --surface: #202d28; --surface-2: #2b3c35; --line: #425950;
+  --ink: #edf4f0; --muted: #b3c5bc; --accent: #83d4ad; --danger: #ff8a80;
+}
+html[data-shell="walnut"] {
+  --bg: #1e1b18; --surface: #282420; --surface-2: #37322c; --line: #524b42;
+  --ink: #f3ede3; --muted: #c3b9a9; --accent: #85d1a9; --danger: #ff8a80;
 }
 
 html[data-felt="linen"] {
@@ -80,7 +137,7 @@ html, body {
 button, select, input, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 #update[hidden] { display: none; }
-[hidden] { display: none !important; }
+@media screen { [hidden] { display: none !important; } }
 
 .app-shell {
   display: flex;
@@ -180,19 +237,48 @@ button, select, input, textarea { font: inherit; color: inherit; }
   overflow: hidden;
 }
 
-/* Desktop >= 960px: Left 100% full-height felt table, topbar tucked cleanly at top of right sidebar */
+.pane-resizer { display: none; }
+
+/* Desktop >= 960px: Left 100% full-height felt table, resizable sidebar with container-responsive scaling */
 @media (min-width: 960px) {
   .app-shell {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(308px, 344px);
+    grid-template-columns: minmax(0, 1fr) 8px var(--side-w, 344px);
     grid-template-rows: auto minmax(0, 1fr);
-    column-gap: 8px;
+    column-gap: 2px;
     padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) 8px 8px;
   }
   .workspace { display: contents; }
   .pane-table { grid-column: 1; grid-row: 1 / 3; min-height: 0; }
-  .topbar {
+  .pane-resizer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     grid-column: 2;
+    grid-row: 1 / 3;
+    cursor: col-resize;
+    touch-action: none;
+    user-select: none;
+    border-radius: 6px;
+  }
+  .pane-resizer::before {
+    content: "";
+    width: 2px;
+    height: 44px;
+    border-radius: 999px;
+    background: var(--line);
+    opacity: 0.65;
+    transition: background 0.15s, opacity 0.15s, height 0.15s;
+  }
+  .pane-resizer:hover::before,
+  .pane-resizer:focus-visible::before,
+  .pane-resizer.dragging::before {
+    background: var(--accent);
+    opacity: 1;
+    height: 76px;
+  }
+  .topbar {
+    grid-column: 3;
     grid-row: 1;
     flex-direction: column;
     align-items: stretch;
@@ -206,17 +292,30 @@ button, select, input, textarea { font: inherit; color: inherit; }
   }
   .top-controls {
     width: 100%;
-    justify-content: space-between;
+    justify-content: flex-end;
     gap: 5px;
     min-width: 0;
   }
-  .level-select { flex: 0 1 auto; min-width: 68px; max-width: 112px; }
+  .level-select { flex: 1 1 auto; min-width: 68px; }
   .lang-select { flex: 1 1 0; min-width: 84px; }
   .icon-btn { flex-shrink: 0; }
   .pane-side {
-    grid-column: 2;
+    grid-column: 3;
     grid-row: 2;
     padding-top: 8px;
+    container-type: inline-size;
+    container-name: sidepane;
+  }
+  @container sidepane (min-width: 390px) {
+    .sb-val { font-size: 0.98rem; }
+    .move-log, .eval-body { font-size: 0.88rem; }
+    .tool-btn { font-size: 0.86rem; min-height: 42px; }
+  }
+  @container sidepane (min-width: 470px) {
+    .sb-val { font-size: 1.12rem; }
+    .move-log, .eval-body { font-size: 0.94rem; }
+    .tool-btn { font-size: 0.92rem; min-height: 44px; }
+    .card-head h2 { font-size: 0.98rem; }
   }
 }
 
@@ -856,7 +955,7 @@ button, select, input, textarea { font: inherit; color: inherit; }
   border-radius: 4px;
 }
 .move-log li:hover { background: var(--surface-2); }
-.move-log li.current { background: #e1ede6; font-weight: 700; }
+.move-log li.current { background: var(--log-cur-bg); font-weight: 700; }
 
 /* Evaluation Panel */
 .status-pill {
@@ -876,8 +975,8 @@ button, select, input, textarea { font: inherit; color: inherit; }
   transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
 }
 .status-pill:hover { border-color: var(--accent); color: var(--ink); }
-.status-pill.on { background: #d8ebe0; color: #1f4d35; border-color: #93c4a7; }
-.status-pill.on:hover { background: #cbe3d5; }
+.status-pill.on { background: var(--eval-on-bg); color: var(--eval-on-ink); border-color: var(--eval-on-line); }
+.status-pill.on:hover { filter: brightness(0.95); }
 .eval-body { font-size: 0.82rem; display: flex; flex-direction: column; gap: 8px; }
 .eval-empty { margin: 0; color: var(--muted); }
 .eval-summary {
@@ -900,15 +999,15 @@ button, select, input, textarea { font: inherit; color: inherit; }
   white-space: nowrap;
   font-weight: 700;
 }
-.eval-badge.frac { background: #faecc8; color: #7d4e07; }
-.eval-badge.int { background: #d8ebe0; color: #1f4d35; }
-.eval-badge.nosol { background: #fcebe9; color: #8f2219; }
+.eval-badge.frac { background: var(--eval-frac-bg); color: var(--eval-frac-ink); }
+.eval-badge.int { background: var(--eval-on-bg); color: var(--eval-on-ink); }
+.eval-badge.nosol { background: var(--eval-nosol-bg); color: var(--eval-nosol-ink); }
 .eval-hint-box {
   padding: 7px 10px;
   border-radius: 8px;
-  background: #eaf4f7;
-  border: 1px solid #9cc8d8;
-  color: #164454;
+  background: var(--eval-hint-bg);
+  border: 1px solid var(--eval-hint-line);
+  color: var(--eval-hint-ink);
   font-weight: 700;
   font-size: 0.86rem;
 }
@@ -930,8 +1029,8 @@ button, select, input, textarea { font: inherit; color: inherit; }
   font-size: 0.66rem;
   padding: 1px 6px;
   border-radius: 999px;
-  background: #faecc8;
-  color: #7d4e07;
+  background: var(--eval-frac-bg);
+  color: var(--eval-frac-ink);
   white-space: nowrap;
 }
 .eval-actions { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -1108,8 +1207,30 @@ button, select, input, textarea { font: inherit; color: inherit; }
 
 /* Help & Install Block */
 .help-body { gap: 10px; }
-.help-pref { padding: 8px 10px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); }
-.help-pref h3 { margin: 0 0 6px; font-size: 0.88rem; color: var(--accent); }
+.help-pref { padding: 10px 12px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
+.help-pref h3 { margin: 0; font-size: 0.88rem; color: var(--accent); }
+.help-lang-row { padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+.help-shell-row { display: flex; flex-direction: column; gap: 6px; font-size: 0.82rem; }
+.shell-swatch-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.shell-swatch {
+  width: 30px; height: 30px; min-width: 30px; padding: 0;
+  border-radius: 50%; border: 2px solid var(--line); cursor: pointer;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.25);
+}
+.shell-swatch[data-swatch="warm"] { background: #f4f1e8; }
+.shell-swatch[data-swatch="parchment"] { background: #ded8ca; }
+.shell-swatch[data-swatch="moss"] { background: #d1ddd5; }
+.shell-swatch[data-swatch="stone"] { background: #d7dcd9; }
+.shell-swatch[data-swatch="pineDark"] { background: #17211d; }
+.shell-swatch[data-swatch="walnut"] { background: #1e1b18; }
+.shell-swatch[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.shell-swatch-custom {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--line);
+  overflow: hidden; cursor: pointer; background: conic-gradient(#e07060, #e6c65a, #6bb585, #5d98cf, #9c79c9, #e07060);
+}
+.shell-swatch-custom.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.shell-swatch-custom input[type="color"] { width: 44px; height: 44px; border: 0; padding: 0; background: none; cursor: pointer; opacity: 0.01; }
 .help-sections { display: flex; flex-direction: column; gap: 8px; font-size: 0.84rem; }
 .help-sections p { margin: 0; }
 .install-block {
@@ -1183,17 +1304,18 @@ button, select, input, textarea { font: inherit; color: inherit; }
   text-align: center;
 }
 
-/* Non-shifting Top-Layer Manual Popover Toast */
+/* Non-shifting Top-Layer Manual Popover Toast (R154) */
 .app-toast {
+  display: none;
   position: fixed;
-  inset: auto auto 22px 50%;
+  inset: max(14px, env(safe-area-inset-top, 0px)) auto auto 50%;
   transform: translateX(-50%);
   margin: 0;
   padding: 8px 16px;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(34, 32, 29, 0.94);
-  color: #fbf9f4;
+  background: var(--toast-bg);
+  color: var(--toast-ink);
   font-size: 0.84rem;
   font-weight: 700;
   max-width: calc(100vw - 28px);
@@ -1201,6 +1323,9 @@ button, select, input, textarea { font: inherit; color: inherit; }
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
   pointer-events: none;
 }
+.app-toast:popover-open,
+.app-toast.show { display: block; }
+.app-toast::backdrop { display: none; }
 
 /* Desktop >= 960px enlarged card arena & controls (placed after base rules for cascade precedence) */
 @media (min-width: 960px) {
@@ -1293,7 +1418,7 @@ button, select, input, textarea { font: inherit; color: inherit; }
   .side-toolbar { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 0.85fr) minmax(0, 0.9fr); }
   .rules-grid { grid-template-columns: minmax(0, 1fr); }
   .mobile-tabs { display: grid; }
-  .app-toast { bottom: 62px; }
+  .app-toast { top: max(12px, env(safe-area-inset-top, 0px)); bottom: auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1308,11 +1433,10 @@ button, select, input, textarea { font: inherit; color: inherit; }
       <div class="brand-row">
         <h1 id="appTitle" class="app-title" data-text="appTitle">24 Point Card Game</h1>
         <span id="modeBadge" class="mode-badge">Deal #1001</span>
-        <span id="version" class="version-tag" dir="ltr">v003 by TaiOne</span>
+        <span id="version" class="version-tag" dir="ltr">v004 by TaiOne</span>
       </div>
       <div class="top-controls">
         <select id="levelSelect" class="ctrl-select level-select" aria-label="Difficulty / AI Level"></select>
-        <select id="language" class="ctrl-select lang-select" aria-label="Language"></select>
         <button id="shareBtn" type="button" class="icon-btn" aria-label="Share" aria-haspopup="dialog" title="Share">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M15 5l5 5-5 5"/>
@@ -1424,6 +1548,8 @@ button, select, input, textarea { font: inherit; color: inherit; }
         </div>
       </section>
 
+      <div id="paneResizer" class="pane-resizer" role="separator" aria-orientation="vertical" aria-valuemin="300" aria-valuemax="640" aria-valuenow="344" tabindex="0" aria-label="Resize side panel"></div>
+
       <!-- Right Column: Toolbar, Stats, Record / Eval Tabs -->
       <aside id="paneSide" class="pane-side" data-side-tab="record">
         <!-- Primary Game Toolbar -->
@@ -1492,6 +1618,72 @@ button, select, input, textarea { font: inherit; color: inherit; }
       <button id="tabEval" type="button" class="tab-btn" data-tab-target="eval" data-text="tabEval">Eval</button>
     </nav>
   </div>
+
+  <!-- Help Dialog (?) — First <dialog> per R168 -->
+  <dialog id="helpDialog" class="modal-dialog wide" aria-labelledby="guide">
+    <div class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" type="button" class="icon-btn dialog-close" data-close="helpDialog" aria-label="Close">×</button>
+    </div>
+    <div class="dialog-scroll help-body">
+      <section class="help-pref">
+        <label class="field-check help-lang-row"><span data-text="language">Language</span>
+          <select id="language" class="ctrl-select lang-select" aria-label="Language"></select>
+        </label>
+        <div class="help-shell-row">
+          <span data-text="shellTheme">Background &amp; panel eye-care tint</span>
+          <div id="helpShellSwatches" class="shell-swatch-row" role="group" aria-label="Background tint">
+            <button type="button" class="shell-swatch" data-swatch="warm" aria-pressed="true" title="Warm Cream"></button>
+            <button type="button" class="shell-swatch" data-swatch="parchment" aria-pressed="false" title="Soft Parchment"></button>
+            <button type="button" class="shell-swatch" data-swatch="moss" aria-pressed="false" title="Forest Mist"></button>
+            <button type="button" class="shell-swatch" data-swatch="stone" aria-pressed="false" title="Stone Gray"></button>
+            <button type="button" class="shell-swatch" data-swatch="pineDark" aria-pressed="false" title="Pine Ink"></button>
+            <button type="button" class="shell-swatch" data-swatch="walnut" aria-pressed="false" title="Walnut Dark"></button>
+            <label class="shell-swatch-custom" title="Custom color">
+              <input id="helpShellColor" type="color" value="#e6dfd3" aria-label="Custom color">
+            </label>
+          </div>
+        </div>
+      </section>
+      <div class="help-sections">
+        <p data-text="helpPlay"></p>
+        <p data-text="helpKeys"></p>
+        <p data-text="helpExact"></p>
+        <p data-text="helpEval"></p>
+        <p data-text="helpRace"></p>
+        <p data-text="helpLeisure"></p>
+      </div>
+
+    <p data-text="fixedVersion"></p>
+
+      <footer class="help-footer">
+        <p data-text="author"></p>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+        <a id="moreAppsLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Explore other apps by TaiOne ↗</a>
+        <a id="feedbackLink" class="feedback-link" href="https://peterkuo.github.io/webApps/feedback/?app=twenty-four&amp;v=v004&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedbackLink">Report issue / idea / wish</a>
+      </footer>
+    </div>
+  </dialog>
 
   <!-- Mode / Rules / Deal Number / Appearance Dialog -->
   <dialog id="modeDialog" class="modal-dialog wide" aria-labelledby="modeDialogTitle">
@@ -1624,53 +1816,6 @@ button, select, input, textarea { font: inherit; color: inherit; }
     </div>
   </dialog>
 
-  <!-- Help Dialog (?) -->
-  <dialog id="helpDialog" class="modal-dialog wide" aria-labelledby="guide">
-    <div class="dialog-head">
-      <h2 id="guide" data-text="help">Help</h2>
-      <button id="close" type="button" class="icon-btn dialog-close" data-close="helpDialog" aria-label="Close">×</button>
-    </div>
-    <div class="dialog-scroll help-body">
-      <div class="help-sections">
-        <p data-text="helpPlay"></p>
-        <p data-text="helpKeys"></p>
-        <p data-text="helpExact"></p>
-        <p data-text="helpEval"></p>
-        <p data-text="helpRace"></p>
-        <p data-text="helpLeisure"></p>
-      </div>
-
-    <p data-text="fixedVersion"></p>
-
-      <footer class="help-footer">
-        <p data-text="author"></p>
-        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
-
-Copyright (c) 2026 TaiOne
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.</pre></details>
-        <a id="moreAppsLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Explore other apps by TaiOne ↗</a>
-        <a id="feedbackLink" class="feedback-link" href="https://peterkuo.github.io/webApps/feedback/?app=twenty-four&amp;v=v003&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedbackLink">Report issue / idea / wish</a>
-      </footer>
-    </div>
-  </dialog>
-
   <!-- Fatal Error Escape Hatch -->
   <div id="fatalOverlay" class="fatal-overlay" hidden role="alert">
     <div class="curtain-box">
@@ -1686,7 +1831,7 @@ SOFTWARE.</pre></details>
   <!-- Non-shifting Top-Layer Manual Popover Toast -->
   <div id="appToast" class="app-toast" popover="manual" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v003';
+const RELEASE = 'v004';
 </script>
 <script>
 'use strict';
@@ -1809,6 +1954,14 @@ const messages = {
     "dealJumpLabel": "Jump to deal #",
     "dealJumpBtn": "Go",
     "appearance": "Appearance",
+    "shellTheme": "Background & panel eye-care tint",
+    "shellWarm": "Warm Cream",
+    "shellParchment": "Soft Parchment",
+    "shellMoss": "Forest Mist",
+    "shellStone": "Stone Gray",
+    "shellPineDark": "Pine Ink",
+    "shellWalnut": "Walnut Dark",
+    "shellCustom": "Custom color",
     "feltTheme": "Table felt",
     "feltPine": "Pine Green",
     "feltLinen": "Warm Linen",
@@ -2001,6 +2154,14 @@ const messages = {
     "dealJumpLabel": "跳至指定題號",
     "dealJumpBtn": "前往",
     "appearance": "外觀與偏好",
+    "shellTheme": "背景與功能區護眼配色",
+    "shellWarm": "暖米白",
+    "shellParchment": "柔暖羊皮紙",
+    "shellMoss": "森霧淺綠",
+    "shellStone": "霧石淺灰",
+    "shellPineDark": "松林深墨",
+    "shellWalnut": "胡桃暗木",
+    "shellCustom": "自訂色票",
     "feltTheme": "牌桌絨布",
     "feltPine": "深松綠絨布",
     "feltLinen": "暖麻米",
@@ -2193,6 +2354,14 @@ const messages = {
     "dealJumpLabel": "跳至指定题号",
     "dealJumpBtn": "前往",
     "appearance": "外观与偏好",
+    "shellTheme": "背景与功能区护眼配色",
+    "shellWarm": "暖米白",
+    "shellParchment": "柔暖羊皮纸",
+    "shellMoss": "森雾浅绿",
+    "shellStone": "雾石浅灰",
+    "shellPineDark": "松林深墨",
+    "shellWalnut": "胡桃暗木",
+    "shellCustom": "自定义色板",
     "feltTheme": "牌桌绒布",
     "feltPine": "深松绿绒布",
     "feltLinen": "暖麻米",
@@ -2273,6 +2442,7 @@ const messages = {
 // Remaining 15 full global locales merged cleanly over en structure with complete localized UI strings
 const extraLocales = {
   "ja": {
+    "shellTheme": "背景・パネルの目に優しい配色", "shellWarm": "ウォームクリーム", "shellParchment": "ソフトパーチメント", "shellMoss": "フォレストミスト", "shellStone": "ストーングレー", "shellPineDark": "パインインク", "shellWalnut": "ウォールナット暗木", "shellCustom": "カスタム色",
     "name": "日本語", "appTitle": "24ゲーム（トランプ計算）", "language": "言語", "auto": "自動検出", "help": "ヘルプ", "close": "閉じる",
     "pastTitle": "バージョン履歴", "pastCurrent": "現在のバージョン", "openPast": "開く", "savePast": "ダウンロード", "pastAll": "すべて表示",
     "checkUpdate": "更新を確認してインストール", "browserUpdates": "ブラウザで開いたときに自動で更新を確認します。",
@@ -2289,6 +2459,7 @@ const extraLocales = {
     "applyStart": "適用して開始", "cancel": "キャンセル", "copy": "コピー", "copyLink": "リンクをコピー", "copyRecord": "記録をコピー"
   },
   "ko": {
+    "shellTheme": "배경 및 패널 눈 보호 색상", "shellWarm": "웜 크림", "shellParchment": "소프트 양피지", "shellMoss": "포레스트 미스트", "shellStone": "스톤 그레이", "shellPineDark": "파인 잉크", "shellWalnut": "월넛 다크", "shellCustom": "사용자 지정 색상",
     "name": "한국어", "appTitle": "24점 카드 게임", "language": "언어", "auto": "자동 감지", "help": "도움말", "close": "닫기",
     "pastTitle": "버전 기록", "pastCurrent": "현재 버전", "openPast": "열기", "savePast": "다운로드", "pastAll": "모두 보기",
     "checkUpdate": "업데이트 확인 및 설치", "browserUpdates": "브라우저에서 열 때마다 자동으로 업데이트를 확인합니다.",
@@ -2305,6 +2476,7 @@ const extraLocales = {
     "applyStart": "적용 및 시작", "cancel": "취소", "copy": "복사", "copyLink": "링크 복사", "copyRecord": "기록 복사"
   },
   "es": {
+    "shellTheme": "Tono suave para fondo y paneles", "shellWarm": "Crema cálido", "shellParchment": "Pergamino suave", "shellMoss": "Niebla bosque", "shellStone": "Gris piedra", "shellPineDark": "Tinta pino", "shellWalnut": "Nogal oscuro", "shellCustom": "Color personalizado",
     "name": "Español", "appTitle": "Juego del 24", "language": "Idioma", "auto": "Automático", "help": "Ayuda", "close": "Cerrar",
     "pastTitle": "Historial de versiones", "pastCurrent": "Versión actual", "openPast": "Abrir", "savePast": "Descargar", "pastAll": "Ver todas",
     "checkUpdate": "Buscar e instalar actualizaciones", "browserUpdates": "El navegador busca actualizaciones al abrir esta página.",
@@ -2321,6 +2493,7 @@ const extraLocales = {
     "applyStart": "Aplicar y jugar", "cancel": "Cancelar", "copy": "Copiar", "copyLink": "Copiar enlace", "copyRecord": "Copiar registro"
   },
   "pt": {
+    "shellTheme": "Tom confortável de fundo e painéis", "shellWarm": "Creme quente", "shellParchment": "Pergaminho suave", "shellMoss": "Névoa floresta", "shellStone": "Cinza pedra", "shellPineDark": "Tinta pinho", "shellWalnut": "Nogueira escura", "shellCustom": "Cor personalizada",
     "name": "Português", "appTitle": "Jogo do 24", "language": "Idioma", "auto": "Automático", "help": "Ajuda", "close": "Fechar",
     "pastTitle": "Histórico de versões", "pastCurrent": "Versão atual", "openPast": "Abrir", "savePast": "Baixar", "pastAll": "Ver todas",
     "checkUpdate": "Verificar e instalar atualizações", "browserUpdates": "Seu navegador verifica atualizações ao abrir esta página.",
@@ -2337,6 +2510,7 @@ const extraLocales = {
     "applyStart": "Aplicar e jogar", "cancel": "Cancelar", "copy": "Copiar", "copyLink": "Copiar link", "copyRecord": "Copiar registro"
   },
   "fr": {
+    "shellTheme": "Teinte douce fond et panneaux", "shellWarm": "Crème chaude", "shellParchment": "Parchemin doux", "shellMoss": "Brume forêt", "shellStone": "Gris pierre", "shellPineDark": "Encre pin", "shellWalnut": "Noyer sombre", "shellCustom": "Couleur personnalisée",
     "name": "Français", "appTitle": "Jeu des 24 Points", "language": "Langue", "auto": "Automatique", "help": "Aide", "close": "Fermer",
     "pastTitle": "Historique des versions", "pastCurrent": "Version actuelle", "openPast": "Ouvrir", "savePast": "Télécharger", "pastAll": "Tout afficher",
     "checkUpdate": "Vérifier et installer", "browserUpdates": "Votre navigateur vérifie les mises à jour à l’ouverture.",
@@ -2353,6 +2527,7 @@ const extraLocales = {
     "applyStart": "Appliquer", "cancel": "Annuler", "copy": "Copier", "copyLink": "Copier le lien", "copyRecord": "Copier"
   },
   "de": {
+    "shellTheme": "Augenschonender Hintergrund & Panels", "shellWarm": "Warmcreme", "shellParchment": "Sanftes Pergament", "shellMoss": "Waldnebel", "shellStone": "Steingrau", "shellPineDark": "Kieferntinte", "shellWalnut": "Dunkelwalnuss", "shellCustom": "Eigene Farbe",
     "name": "Deutsch", "appTitle": "24-Punkte-Kartenspiel", "language": "Sprache", "auto": "Automatisch", "help": "Hilfe", "close": "Schließen",
     "pastTitle": "Versionsverlauf", "pastCurrent": "Aktuelle Version", "openPast": "Öffnen", "savePast": "Laden", "pastAll": "Alle zeigen",
     "checkUpdate": "Update prüfen & installieren", "browserUpdates": "Ihr Browser prüft beim Öffnen automatisch auf Updates.",
@@ -2369,6 +2544,7 @@ const extraLocales = {
     "applyStart": "Übernehmen", "cancel": "Abbrechen", "copy": "Kopieren", "copyLink": "Link kopieren", "copyRecord": "Kopieren"
   },
   "it": {
+    "shellTheme": "Tinta riposante sfondo e pannelli", "shellWarm": "Crema caldo", "shellParchment": "Pergamena morbida", "shellMoss": "Nebbia bosco", "shellStone": "Grigio pietra", "shellPineDark": "Inchiostro pino", "shellWalnut": "Noce scuro", "shellCustom": "Colore personalizzato",
     "name": "Italiano", "appTitle": "Gioco del 24", "language": "Lingua", "auto": "Automatico", "help": "Aiuto", "close": "Chiudi",
     "pastTitle": "Cronologia versioni", "pastCurrent": "Versione attuale", "openPast": "Apri", "savePast": "Scarica", "pastAll": "Mostra tutte",
     "checkUpdate": "Controlla e installa aggiornamenti", "browserUpdates": "Il browser controlla gli aggiornamenti all’apertura.",
@@ -2385,6 +2561,7 @@ const extraLocales = {
     "applyStart": "Applica", "cancel": "Annulla", "copy": "Copia", "copyLink": "Copia link", "copyRecord": "Copia"
   },
   "ru": {
+    "shellTheme": "Мягкая палитра фона и панелей", "shellWarm": "Тёплый крем", "shellParchment": "Мягкий пергамент", "shellMoss": "Лесной туман", "shellStone": "Каменно-серый", "shellPineDark": "Хвойная тьма", "shellWalnut": "Тёмный орех", "shellCustom": "Свой цвет",
     "name": "Русский", "appTitle": "Игра 24 очка", "language": "Язык", "auto": "Авто", "help": "Справка", "close": "Закрыть",
     "pastTitle": "История версий", "pastCurrent": "Текущая версия", "openPast": "Открыть", "savePast": "Скачать", "pastAll": "Показать все",
     "checkUpdate": "Проверить и установить", "browserUpdates": "Браузер проверяет обновления при открытии страницы.",
@@ -2401,6 +2578,7 @@ const extraLocales = {
     "applyStart": "Применить", "cancel": "Отмена", "copy": "Копировать", "copyLink": "Копировать ссылку", "copyRecord": "Копировать"
   },
   "tr": {
+    "shellTheme": "Göz dostu arka plan ve panel tonu", "shellWarm": "Sıcak Krem", "shellParchment": "Yumuşak Parşömen", "shellMoss": "Orman Sisi", "shellStone": "Taş Grisi", "shellPineDark": "Çam Mürekkebi", "shellWalnut": "Koyu Ceviz", "shellCustom": "Özel renk",
     "name": "Türkçe", "appTitle": "24 Puan Kart Oyunu", "language": "Dil", "auto": "Otomatik", "help": "Yardım", "close": "Kapat",
     "pastTitle": "Sürüm geçmişi", "pastCurrent": "Mevcut sürüm", "openPast": "Aç", "savePast": "İndir", "pastAll": "Tümünü göster",
     "checkUpdate": "Güncellemeyi denetle ve yükle", "browserUpdates": "Tarayıcı bu sayfayı açtığınızda güncellemeleri denetler.",
@@ -2417,6 +2595,7 @@ const extraLocales = {
     "applyStart": "Uygula", "cancel": "İptal", "copy": "Kopyala", "copyLink": "Bağlantıyı kopyala", "copyRecord": "Kopyala"
   },
   "ar": {
+    "shellTheme": "تدرج مريح للخلفية واللوحات", "shellWarm": "كريمي دافئ", "shellParchment": "رق ناعم", "shellMoss": "ضباب الغابة", "shellStone": "رمادي حجري", "shellPineDark": "حبر الصنوبر", "shellWalnut": "جوز داكن", "shellCustom": "لون مخصص",
     "name": "العربية", "appTitle": "لعبة 24 نقطة", "language": "اللغة", "auto": "تلقائي", "help": "مساعدة", "close": "إغلاق",
     "pastTitle": "سجل الإصدارات", "pastCurrent": "الإصدار الحالي", "openPast": "فتح", "savePast": "تنزيل", "pastAll": "عرض الكل",
     "checkUpdate": "التحقق من التحديث وتثبيته", "browserUpdates": "يتحقق المتصفح من التحديثات عند فتح الصفحة.",
@@ -2433,6 +2612,7 @@ const extraLocales = {
     "applyStart": "تطبيق", "cancel": "إلغاء", "copy": "نسخ", "copyLink": "نسخ الرابط", "copyRecord": "نسخ السجل"
   },
   "hi": {
+    "shellTheme": "आँखों के लिए आरामदेह पृष्ठभूमि रंग", "shellWarm": "वॉर्म क्रीम", "shellParchment": "सॉफ़्ट पार्चमेंट", "shellMoss": "फ़ॉरेस्ट मिस्ट", "shellStone": "स्टोन ग्रे", "shellPineDark": "पाइन इंक", "shellWalnut": "डार्क वॉलनट", "shellCustom": "कस्टम रंग",
     "name": "हिन्दी", "appTitle": "24 अंक कार्ड गेम", "language": "भाषा", "auto": "स्वतः", "help": "मदद", "close": "बंद करें",
     "pastTitle": "संस्करण इतिहास", "pastCurrent": "वर्तमान संस्करण", "openPast": "खोलें", "savePast": "डाउनलोड", "pastAll": "सभी देखें",
     "checkUpdate": "अपडेट जांचें और इंस्टॉल करें", "browserUpdates": "ब्राउज़र खोलने पर स्वचालित रूप से अपडेट जांचता है।",
@@ -2449,6 +2629,7 @@ const extraLocales = {
     "applyStart": "लागू करें", "cancel": "रद्द करें", "copy": "कॉपी", "copyLink": "लिंक कॉपी", "copyRecord": "कॉपी"
   },
   "bn": {
+    "shellTheme": "চোখ-আরামদায়ক পটভূমি ও প্যানেল রং", "shellWarm": "ওয়ার্ম ক্রিম", "shellParchment": "সফট পার্চমেন্ট", "shellMoss": "ফরেস্ট মিস্ট", "shellStone": "স্টোন গ্রে", "shellPineDark": "পাইন ইঙ্ক", "shellWalnut": "ডার্ক ওয়ালনাট", "shellCustom": "কাস্টম রং",
     "name": "বাংলা", "appTitle": "২৪ পয়েন্ট কার্ড গেম", "language": "ভাষা", "auto": "স্বয়ংক্রিয়", "help": "সাহায্য", "close": "বন্ধ",
     "pastTitle": "সংস্করণ ইতিহাস", "pastCurrent": "বর্তমান সংস্করণ", "openPast": "খুলুন", "savePast": "ডাউনলোড", "pastAll": "সব দেখুন",
     "checkUpdate": "আপডেট যাচাই ও ইনস্টল", "browserUpdates": "পৃষ্ঠা খুললে ব্রাউজার স্বয়ংক্রিয়ভাবে আপডেট যাচাই করে।",
@@ -2465,6 +2646,7 @@ const extraLocales = {
     "applyStart": "প্রয়োগ করুন", "cancel": "বাতিল", "copy": "কপি", "copyLink": "লিঙ্ক কপি", "copyRecord": "কপি"
   },
   "id": {
+    "shellTheme": "Warna latar & panel ramah mata", "shellWarm": "Krem Hangat", "shellParchment": "Perkamen Lembut", "shellMoss": "Kabut Hutan", "shellStone": "Abu Batu", "shellPineDark": "Tinta Pinus", "shellWalnut": "Kenari Gelap", "shellCustom": "Warna kustom",
     "name": "Bahasa Indonesia", "appTitle": "Permainan Kartu 24", "language": "Bahasa", "auto": "Otomatis", "help": "Bantuan", "close": "Tutup",
     "pastTitle": "Riwayat versi", "pastCurrent": "Versi saat ini", "openPast": "Buka", "savePast": "Unduh", "pastAll": "Tampilkan semua",
     "checkUpdate": "Periksa & pasang pembaruan", "browserUpdates": "Browser memeriksa pembaruan saat halaman dibuka.",
@@ -2481,6 +2663,7 @@ const extraLocales = {
     "applyStart": "Terapkan", "cancel": "Batal", "copy": "Salin", "copyLink": "Salin tautan", "copyRecord": "Salin"
   },
   "vi": {
+    "shellTheme": "Tông màu dịu mắt nền & bảng điều khiển", "shellWarm": "Kem ấm", "shellParchment": "Giấy da dịu", "shellMoss": "Sương rừng", "shellStone": "Xám đá", "shellPineDark": "Mực thông", "shellWalnut": "Óc chó tối", "shellCustom": "Màu tùy chỉnh",
     "name": "Tiếng Việt", "appTitle": "Trò Chơi 24 Điểm", "language": "Ngôn ngữ", "auto": "Tự động", "help": "Trợ giúp", "close": "Đóng",
     "pastTitle": "Lịch sử phiên bản", "pastCurrent": "Phiên bản hiện tại", "openPast": "Mở", "savePast": "Tải xuống", "pastAll": "Hiện tất cả",
     "checkUpdate": "Kiểm tra và cài đặt cập nhật", "browserUpdates": "Trình duyệt tự kiểm tra cập nhật khi mở trang.",
@@ -2497,6 +2680,7 @@ const extraLocales = {
     "applyStart": "Áp dụng", "cancel": "Hủy", "copy": "Sao chép", "copyLink": "Sao chép liên kết", "copyRecord": "Sao chép"
   },
   "th": {
+    "shellTheme": "โทนสีพื้นหลังและแผงถนอมสายตา", "shellWarm": "ครีมอุ่น", "shellParchment": "กระดาษไขนุ่ม", "shellMoss": "หมอกป่า", "shellStone": "เทาหิน", "shellPineDark": "หมึกสน", "shellWalnut": "วอลนัตเข้ม", "shellCustom": "สีกำหนดเอง",
     "name": "ไทย", "appTitle": "เกมไพ่ 24 แต้ม", "language": "ภาษา", "auto": "อัตโนมัติ", "help": "ช่วยเหลือ", "close": "ปิด",
     "pastTitle": "ประวัติเวอร์ชัน", "pastCurrent": "เวอร์ชันปัจจุบัน", "openPast": "เปิด", "savePast": "ดาวน์โหลด", "pastAll": "แสดงทั้งหมด",
     "checkUpdate": "ตรวจสอบและติดตั้งอัปเดต", "browserUpdates": "เบราว์เซอร์จะตรวจสอบอัปเดตเมื่อเปิดหน้านี้",
@@ -4448,6 +4632,9 @@ if (typeof module !== 'undefined' && module.exports) {
       schemaVersion: SCHEMA_VER,
       lang: 'auto',
       felt: 'pine',
+      shellTheme: 'warm',
+      shellCustomColor: '#e6dfd3',
+      sideWidth: 344,
       fourColor: false,
       level: 3,
       playMode: 'solo',
@@ -4461,6 +4648,9 @@ if (typeof module !== 'undefined' && module.exports) {
     if (!saved || typeof saved !== 'object') return base;
     base.lang = typeof saved.lang === 'string' && (saved.lang === 'auto' || messages[saved.lang]) ? saved.lang : 'auto';
     base.felt = ['pine', 'linen', 'navy', 'dark'].includes(saved.felt) ? saved.felt : 'pine';
+    base.shellTheme = ['warm', 'parchment', 'moss', 'stone', 'pineDark', 'walnut', 'custom'].includes(saved.shellTheme) ? saved.shellTheme : 'warm';
+    base.shellCustomColor = typeof saved.shellCustomColor === 'string' ? saved.shellCustomColor : '#e6dfd3';
+    base.sideWidth = Number.isFinite(saved.sideWidth) ? Math.round(saved.sideWidth) : 344;
     base.fourColor = Boolean(saved.fourColor);
     const lv = Number(saved.level);
     base.level = Number.isInteger(lv) && lv >= 1 && lv <= 6 ? lv : 3;
@@ -4530,7 +4720,7 @@ if (typeof module !== 'undefined' && module.exports) {
 
   function t(key, vars) {
     const dict = messages[currentLang] || messages.en;
-    let str = dict[key] !== undefined ? dict[key] : (messages.en[key] !== undefined ? messages.en[key] : key);
+    let str = dict[key] !== undefined ? dict[key] : (messages.en[key] !== undefined ? messages.en[key] : '');
     if (vars && typeof vars === 'object') {
       for (const [k, v] of Object.entries(vars)) {
         str = str.replaceAll('{' + k + '}', String(v));
@@ -4556,19 +4746,17 @@ if (typeof module !== 'undefined' && module.exports) {
         if (el.matches(':popover-open')) el.hidePopover();
         el.showPopover();
       } else {
-        el.hidden = false;
+        el.classList.add('show');
       }
     } catch {
-      el.hidden = false;
+      el.classList.add('show');
     }
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
       try {
         if (typeof el.hidePopover === 'function' && el.matches(':popover-open')) el.hidePopover();
-        else el.hidden = true;
-      } catch {
-        el.hidden = true;
-      }
+      } catch { /* ignore */ }
+      el.classList.remove('show');
     }, 1900);
   }
 
@@ -4581,10 +4769,156 @@ if (typeof module !== 'undefined' && module.exports) {
     link.setAttribute('href', url);
   }
 
+  const SHELL_PRESETS = {
+    warm: { tone: 'light', bg: '#f4f1e8' },
+    parchment: { tone: 'light', bg: '#ded8ca' },
+    moss: { tone: 'light', bg: '#d1ddd5' },
+    stone: { tone: 'light', bg: '#d7dcd9' },
+    pineDark: { tone: 'dark', bg: '#17211d' },
+    walnut: { tone: 'dark', bg: '#1e1b18' }
+  };
+  const SHELL_CUSTOM_VARS = ['--bg', '--surface', '--surface-2', '--line', '--ink', '--muted', '--accent', '--accent-ink', '--danger'];
+  function parseHexColor(hex) {
+    const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || '').trim());
+    if (!m) return null;
+    const v = parseInt(m[1], 16);
+    return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
+  }
+  function rgbToHex(rgb) {
+    return '#' + rgb.map(n => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0')).join('');
+  }
+  function mixRgb(a, b, r) {
+    return [a[0] + (b[0] - a[0]) * r, a[1] + (b[1] - a[1]) * r, a[2] + (b[2] - a[2]) * r];
+  }
+  function relLum(rgb) {
+    const f = c => { const s = c / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); };
+    return 0.2126 * f(rgb[0]) + 0.7152 * f(rgb[1]) + 0.0722 * f(rgb[2]);
+  }
+  function contrastRatio(a, b) {
+    const l1 = relLum(a), l2 = relLum(b);
+    return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+  }
+  function applyShellTheme() {
+    const root = document.documentElement;
+    const theme = prefs.shellTheme || 'warm';
+    const customHex = parseHexColor(prefs.shellCustomColor) ? prefs.shellCustomColor : '#e6dfd3';
+    for (const v of SHELL_CUSTOM_VARS) root.style.removeProperty(v);
+    let metaBg = '#f4f1e8';
+    if (theme === 'custom') {
+      const bg = parseHexColor(customHex);
+      const isDark = relLum(bg) < 0.25;
+      const white = [255, 255, 255], black = [0, 0, 0];
+      const surface = isDark ? mixRgb(bg, white, 0.065) : mixRgb(bg, white, relLum(bg) > 0.78 ? 0.55 : 0.28);
+      const surface2 = isDark ? mixRgb(bg, white, 0.13) : mixRgb(bg, black, 0.075);
+      const line = isDark ? mixRgb(bg, white, 0.26) : mixRgb(bg, black, 0.18);
+      let ink = isDark ? [237, 244, 240] : [22, 24, 21];
+      if (contrastRatio(ink, bg) < 7 || contrastRatio(ink, surface) < 7) {
+        ink = contrastRatio(white, bg) >= contrastRatio(black, bg) ? white : black;
+      }
+      const tone = relLum(ink) > 0.5 ? 'dark' : 'light';
+      let muted = mixRgb(ink, surface, 0.28);
+      if (contrastRatio(muted, surface) < 4.8) muted = mixRgb(ink, surface, 0.16);
+      metaBg = rgbToHex(bg);
+      root.dataset.shell = 'custom';
+      root.dataset.themeTone = tone;
+      root.style.setProperty('--bg', metaBg);
+      root.style.setProperty('--surface', rgbToHex(surface));
+      root.style.setProperty('--surface-2', rgbToHex(surface2));
+      root.style.setProperty('--line', rgbToHex(line));
+      root.style.setProperty('--ink', rgbToHex(ink));
+      root.style.setProperty('--muted', rgbToHex(muted));
+      root.style.setProperty('--accent', tone === 'dark' ? '#83d4ad' : '#284a3b');
+      root.style.setProperty('--accent-ink', tone === 'dark' ? '#102019' : '#f7f4ec');
+      root.style.setProperty('--danger', tone === 'dark' ? '#ff8a80' : '#a8261c');
+    } else {
+      const preset = SHELL_PRESETS[theme] || SHELL_PRESETS.warm;
+      root.dataset.shell = SHELL_PRESETS[theme] ? theme : 'warm';
+      root.dataset.themeTone = preset.tone;
+      metaBg = preset.bg;
+    }
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', metaBg);
+    const swatchKeys = {
+      warm: 'shellWarm', parchment: 'shellParchment', moss: 'shellMoss',
+      stone: 'shellStone', pineDark: 'shellPineDark', walnut: 'shellWalnut'
+    };
+    document.querySelectorAll('#helpShellSwatches .shell-swatch').forEach(btn => {
+      const key = btn.dataset.swatch;
+      const on = key === (SHELL_PRESETS[theme] ? theme : (theme === 'custom' ? '' : 'warm'));
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      const label = t(swatchKeys[key] || 'shellWarm');
+      if (label) { btn.setAttribute('aria-label', label); btn.title = label; }
+    });
+    const shellGrp = $('helpShellSwatches');
+    if (shellGrp) shellGrp.setAttribute('aria-label', t('shellTheme'));
+    const inp = $('helpShellColor');
+    if (inp) { inp.value = customHex; inp.setAttribute('aria-label', t('shellCustom')); }
+    const customWrap = inp?.closest('.shell-swatch-custom');
+    if (customWrap) { customWrap.classList.toggle('active', theme === 'custom'); customWrap.title = t('shellCustom'); }
+  }
+
+  function clampSideWidth(w) {
+    const maxW = Math.min(640, Math.max(300, Math.round(window.innerWidth * 0.5)));
+    return Math.max(300, Math.min(maxW, Math.round(Number(w) || 344)));
+  }
+  function applySideWidth(w) {
+    const clamped = clampSideWidth(w);
+    document.documentElement.style.setProperty('--side-w', clamped + 'px');
+    const rz = $('paneResizer');
+    if (rz) {
+      rz.setAttribute('aria-valuenow', String(clamped));
+      rz.setAttribute('aria-valuemax', String(Math.min(640, Math.max(300, Math.round(window.innerWidth * 0.5)))));
+    }
+    return clamped;
+  }
+  function initPaneResizer() {
+    applySideWidth(prefs.sideWidth || 344);
+    const rz = $('paneResizer');
+    if (!rz) return;
+    let dragging = false, startX = 0, startW = 344;
+    rz.addEventListener('pointerdown', ev => {
+      if (window.innerWidth < 960) return;
+      dragging = true;
+      startX = ev.clientX;
+      startW = clampSideWidth(prefs.sideWidth || 344);
+      rz.classList.add('dragging');
+      rz.setPointerCapture?.(ev.pointerId);
+      ev.preventDefault();
+    });
+    rz.addEventListener('pointermove', ev => {
+      if (!dragging) return;
+      const isRtl = document.documentElement.dir === 'rtl';
+      const delta = isRtl ? (ev.clientX - startX) : (startX - ev.clientX);
+      prefs.sideWidth = applySideWidth(startW + delta);
+    });
+    const endDrag = () => {
+      if (!dragging) return;
+      dragging = false;
+      rz.classList.remove('dragging');
+      savePrefs();
+    };
+    rz.addEventListener('pointerup', endDrag);
+    rz.addEventListener('pointercancel', endDrag);
+    rz.addEventListener('dblclick', () => { prefs.sideWidth = applySideWidth(344); savePrefs(); });
+    rz.addEventListener('keydown', ev => {
+      const step = ev.shiftKey ? 32 : 16;
+      const isRtl = document.documentElement.dir === 'rtl';
+      let next = null;
+      if (ev.key === 'ArrowLeft') next = (prefs.sideWidth || 344) + (isRtl ? -step : step);
+      else if (ev.key === 'ArrowRight') next = (prefs.sideWidth || 344) + (isRtl ? step : -step);
+      else if (ev.key === 'Home') next = 344;
+      if (next != null) { ev.preventDefault(); prefs.sideWidth = applySideWidth(next); savePrefs(); }
+    });
+    window.addEventListener('resize', () => {
+      if (window.innerWidth >= 960) applySideWidth(prefs.sideWidth || 344);
+    });
+  }
+
   function applyTheme() {
     document.documentElement.dataset.felt = prefs.felt;
     if ($('feltSelect')) $('feltSelect').value = prefs.felt;
     if ($('fourColorToggle')) $('fourColorToggle').checked = prefs.fourColor;
+    applyShellTheme();
   }
 
   function populateLevelSelect() {
@@ -4667,6 +5001,7 @@ if (typeof module !== 'undefined' && module.exports) {
     }
 
     syncFeedbackLink();
+    applyShellTheme();
     if (state) renderAll();
   }
 
@@ -5718,6 +6053,15 @@ if (typeof module !== 'undefined' && module.exports) {
     $('shareBtn')?.addEventListener('click', openShareDialog);
     $('resultShareBtn')?.addEventListener('click', openShareDialog);
     $('help')?.addEventListener('click', () => $('helpDialog').showModal());
+    document.querySelectorAll('#helpShellSwatches .shell-swatch').forEach(btn => {
+      btn.addEventListener('click', () => { prefs.shellTheme = btn.dataset.swatch; savePrefs(); applyShellTheme(); });
+    });
+    $('helpShellColor')?.addEventListener('input', ev => {
+      prefs.shellCustomColor = ev.target.value;
+      prefs.shellTheme = 'custom';
+      savePrefs();
+      applyShellTheme();
+    });
     $('modeBtn')?.addEventListener('click', openModeDialog);
     $('tableModeBtn')?.addEventListener('click', openModeDialog);
 
@@ -5940,7 +6284,7 @@ if (typeof module !== 'undefined' && module.exports) {
       const tag = ev.target?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
-      if (document.querySelector('dialog[open]')) return;
+      if (document.querySelectorAll('dialog[open]').length > 0) return;
 
       const k = ev.key;
       if (k === '?') {
@@ -6069,6 +6413,7 @@ if (typeof module !== 'undefined' && module.exports) {
 
   function boot() {
     applyTheme();
+    initPaneResizer();
     applyTranslations();
     bindEvents();
 

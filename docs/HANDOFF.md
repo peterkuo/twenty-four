@@ -131,3 +131,8 @@ node tools/catalog.mjs --refresh
   3. **指標隔離與座標 Hit-Test**：無重疊疊牌／空槽；仍為 `.inter-card` 補 `pointer-events: none`，並於 `tools/test-e2e-edge.mjs` 納入桌機與手機 `document.elementFromPoint` 上／下半部命中驗證。
   4. **消除偽按鈕與結算彈窗 `×` 關閉鍵**：將評估面板右上角 `#evalStatusTag` 由 `<span>` 改為真正可點擊切換的 `<button>`（同步 `aria-pressed`、文字、樣式與手機 `>= 44px` 觸控高度）；`#roundResult` 新增 `#resultCloseBtn`（`×`）並以 `resultDismissed` 維持關閉狀態（切換評估不彈回；`Escape` 亦可關閉；動作／跳步自動重設）。
 - **驗證結果**：`node tools/offline.mjs` 重建成功；`verify.mjs`（16/16）、`stability-lint`（0 error / 0 warn）、`test-e2e-edge.mjs`（桌機 `1280×800` `0px` 溢出、`tableTop=true`、`fullH=true`、`sidebar=344px`、`cardW=192px`；手機 `390×844` `0px` 溢出、`opH=50px`、`evalPillH=44px`、`hit-test=OK`、`resultClose+evalToggleBtn=OK`、`errors=0`）全數通過。
+
+## Wave 2 撲克規範收官對齊（`v004`｜2026-12-27）
+- **註記**：`twenty-four` 屬純單人／人機限時益智紙牌（無 P2P 連線模組），不硬塞連線大廳。
+- **對齊項目**：`R163` 綠絨桌校準護眼配色（6 色票＋自訂 `<input type="color">`＋深色 token 化＋`localStorage` 持久化）、桌機可拖拉側欄（`#paneResizer` `300px–50%/640px`＋`@container sidepane` 縮放）、`R100` 語系移至 `#helpDialog`、`R095`/`R105`/`R154`/`R168`（`#helpDialog` 置首＋移除 `querySelector('dialog[open]')`），重建 `offline.html`。
+- **驗證結果**：`verify.mjs` 16/16、`test-differential`、`test-properties`、`test-record-share`、`test-e2e-edge`（含 R115 `setDownloadBehavior: deny`、R100/R163/R168 斷言）、`stability-lint` **0 error / 0 warn**、`stability-smoke` **8/8** 全數通過。

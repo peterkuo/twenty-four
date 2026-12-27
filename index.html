@@ -34,11 +34,10 @@
       <div class="brand-row">
         <h1 id="appTitle" class="app-title" data-text="appTitle">24 Point Card Game</h1>
         <span id="modeBadge" class="mode-badge">Deal #1001</span>
-        <span id="version" class="version-tag" dir="ltr">v003 by TaiOne</span>
+        <span id="version" class="version-tag" dir="ltr">v004 by TaiOne</span>
       </div>
       <div class="top-controls">
         <select id="levelSelect" class="ctrl-select level-select" aria-label="Difficulty / AI Level"></select>
-        <select id="language" class="ctrl-select lang-select" aria-label="Language"></select>
         <button id="shareBtn" type="button" class="icon-btn" aria-label="Share" aria-haspopup="dialog" title="Share">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M15 5l5 5-5 5"/>
@@ -150,6 +149,8 @@
         </div>
       </section>
 
+      <div id="paneResizer" class="pane-resizer" role="separator" aria-orientation="vertical" aria-valuemin="300" aria-valuemax="640" aria-valuenow="344" tabindex="0" aria-label="Resize side panel"></div>
+
       <!-- Right Column: Toolbar, Stats, Record / Eval Tabs -->
       <aside id="paneSide" class="pane-side" data-side-tab="record">
         <!-- Primary Game Toolbar -->
@@ -218,6 +219,74 @@
       <button id="tabEval" type="button" class="tab-btn" data-tab-target="eval" data-text="tabEval">Eval</button>
     </nav>
   </div>
+
+  <!-- Help Dialog (?) — First <dialog> per R168 -->
+  <dialog id="helpDialog" class="modal-dialog wide" aria-labelledby="guide">
+    <div class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" type="button" class="icon-btn dialog-close" data-close="helpDialog" aria-label="Close">×</button>
+    </div>
+    <div class="dialog-scroll help-body">
+      <section class="help-pref">
+        <label class="field-check help-lang-row"><span data-text="language">Language</span>
+          <select id="language" class="ctrl-select lang-select" aria-label="Language"></select>
+        </label>
+        <div class="help-shell-row">
+          <span data-text="shellTheme">Background &amp; panel eye-care tint</span>
+          <div id="helpShellSwatches" class="shell-swatch-row" role="group" aria-label="Background tint">
+            <button type="button" class="shell-swatch" data-swatch="warm" aria-pressed="true" title="Warm Cream"></button>
+            <button type="button" class="shell-swatch" data-swatch="parchment" aria-pressed="false" title="Soft Parchment"></button>
+            <button type="button" class="shell-swatch" data-swatch="moss" aria-pressed="false" title="Forest Mist"></button>
+            <button type="button" class="shell-swatch" data-swatch="stone" aria-pressed="false" title="Stone Gray"></button>
+            <button type="button" class="shell-swatch" data-swatch="pineDark" aria-pressed="false" title="Pine Ink"></button>
+            <button type="button" class="shell-swatch" data-swatch="walnut" aria-pressed="false" title="Walnut Dark"></button>
+            <label class="shell-swatch-custom" title="Custom color">
+              <input id="helpShellColor" type="color" value="#e6dfd3" aria-label="Custom color">
+            </label>
+          </div>
+        </div>
+      </section>
+      <div class="help-sections">
+        <p data-text="helpPlay"></p>
+        <p data-text="helpKeys"></p>
+        <p data-text="helpExact"></p>
+        <p data-text="helpEval"></p>
+        <p data-text="helpRace"></p>
+        <p data-text="helpLeisure"></p>
+      </div>
+
+      <!-- web:install -->
+      <div class="install-block">
+        <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+        <p data-text="browserUpdates"></p>
+        <span id="updateStatus" role="status"></span>
+        <a id="offline" href="./offline.html" download="twenty-four.html">
+          <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+        </a>
+        <p data-text="downloadHelp"></p>
+        <details id="versions">
+          <summary data-text="pastTitle">Version history</summary>
+          <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+          <p data-text="pastHint"></p>
+          <p id="versionNotice" role="status" hidden></p>
+          <ul id="pastVersions"></ul>
+          <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+        </details>
+        <h3>iPhone / iPad</h3>
+        <p data-text="installApple"></p>
+        <h3>Android</h3>
+        <p data-text="installAndroid"></p>
+      </div>
+      <!-- /web:install -->
+
+      <footer class="help-footer">
+        <p data-text="author"></p>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+        <a id="moreAppsLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Explore other apps by TaiOne ↗</a>
+        <a id="feedbackLink" class="feedback-link" href="https://peterkuo.github.io/webApps/feedback/?app=twenty-four&amp;v=v004&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedbackLink">Report issue / idea / wish</a>
+      </footer>
+    </div>
+  </dialog>
 
   <!-- Mode / Rules / Deal Number / Appearance Dialog -->
   <dialog id="modeDialog" class="modal-dialog wide" aria-labelledby="modeDialogTitle">
@@ -347,55 +416,6 @@
         <button id="shareCopyRecordBtn" type="button" class="act-btn" data-text="copyRecord">Copy Record</button>
         <button id="shareNativeBtn" type="button" class="act-btn" data-text="nativeShare" hidden>System Share</button>
       </div>
-    </div>
-  </dialog>
-
-  <!-- Help Dialog (?) -->
-  <dialog id="helpDialog" class="modal-dialog wide" aria-labelledby="guide">
-    <div class="dialog-head">
-      <h2 id="guide" data-text="help">Help</h2>
-      <button id="close" type="button" class="icon-btn dialog-close" data-close="helpDialog" aria-label="Close">×</button>
-    </div>
-    <div class="dialog-scroll help-body">
-      <div class="help-sections">
-        <p data-text="helpPlay"></p>
-        <p data-text="helpKeys"></p>
-        <p data-text="helpExact"></p>
-        <p data-text="helpEval"></p>
-        <p data-text="helpRace"></p>
-        <p data-text="helpLeisure"></p>
-      </div>
-
-      <!-- web:install -->
-      <div class="install-block">
-        <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
-        <p data-text="browserUpdates"></p>
-        <span id="updateStatus" role="status"></span>
-        <a id="offline" href="./offline.html" download="twenty-four.html">
-          <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
-        </a>
-        <p data-text="downloadHelp"></p>
-        <details id="versions">
-          <summary data-text="pastTitle">Version history</summary>
-          <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
-          <p data-text="pastHint"></p>
-          <p id="versionNotice" role="status" hidden></p>
-          <ul id="pastVersions"></ul>
-          <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
-        </details>
-        <h3>iPhone / iPad</h3>
-        <p data-text="installApple"></p>
-        <h3>Android</h3>
-        <p data-text="installAndroid"></p>
-      </div>
-      <!-- /web:install -->
-
-      <footer class="help-footer">
-        <p data-text="author"></p>
-        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
-        <a id="moreAppsLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Explore other apps by TaiOne ↗</a>
-        <a id="feedbackLink" class="feedback-link" href="https://peterkuo.github.io/webApps/feedback/?app=twenty-four&amp;v=v003&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedbackLink">Report issue / idea / wish</a>
-      </footer>
     </div>
   </dialog>
 
